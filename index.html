@@ -1,0 +1,3731 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skygge &amp; Spor – Escape Room &amp; Mysterie-Bygger</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182032;
+      --surface-3: #1e283e;
+      --ink: #eef2ff;
+      --muted: #9aa7c2;
+      --line: rgba(255, 255, 255, 0.1);
+      --line-strong: rgba(255, 255, 255, 0.2);
+      --gold: #f0a429;
+      --gold-soft: rgba(240, 164, 41, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --purple: #b794f4;
+      --purple-soft: rgba(183, 148, 244, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      min-height: 38px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface-3);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f0a429, #d97706);
+      color: #0b0f17;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    }
+
+    .btn-green {
+      background: var(--green-soft);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+      font-weight: 600;
+    }
+
+    .btn-sky {
+      background: var(--sky-soft);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+      font-weight: 600;
+    }
+
+    .btn-purple {
+      background: var(--purple-soft);
+      border-color: rgba(183, 148, 244, 0.45);
+      color: #f3e8ff;
+      font-weight: 600;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--line);
+    }
+
+    .app-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 16px 64px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .soundbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+
+    .soundbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+      margin-right: 6px;
+    }
+
+    .status-dot.is-live {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .quick-types {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .qtype-btn {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .qtype-btn.is-active {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .qtype-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .qtype-price {
+      font-size: 0.82rem;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-head h2, .card-head h3 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"],
+    .field input[type="password"],
+    .field select,
+    .field textarea {
+      background: var(--surface-2);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      color: var(--ink);
+      width: 100%;
+    }
+
+    .field textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .pack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pack-card {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .pack-card.is-selected {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+    }
+
+    .choice-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.88rem;
+    }
+
+    .choice-box.is-checked {
+      border-color: rgba(240, 164, 41, 0.55);
+      background: var(--gold-soft);
+    }
+
+    .choice-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .choice-box select {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 0.8rem;
+      min-height: 28px;
+    }
+
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 0.88rem;
+    }
+
+    .order-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .order-actions button {
+      min-height: 30px;
+      padding: 4px 8px;
+      font-size: 0.82rem;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+    }
+
+    .tag-pill button {
+      border: none;
+      background: transparent;
+      padding: 0 2px;
+      min-height: auto;
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .role-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-gold {
+      background: var(--gold-soft);
+      border-color: rgba(240, 164, 41, 0.45);
+      color: #fde68a;
+    }
+
+    .badge-green {
+      background: var(--green-soft);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+
+    .badge-sky {
+      background: var(--sky-soft);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+
+    .badge-purple {
+      background: var(--purple-soft);
+      border-color: rgba(183, 148, 244, 0.45);
+      color: #e9d5ff;
+    }
+
+    .alert-box {
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+
+    .alert-warn {
+      border-color: rgba(248, 113, 113, 0.45);
+      background: var(--danger-soft);
+      color: #fecaca;
+    }
+
+    .alert-ok {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: var(--green-soft);
+      color: #d1fae5;
+    }
+
+    .twist-banner {
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      border: 1px solid rgba(183, 148, 244, 0.55);
+      background: linear-gradient(135deg, rgba(183, 148, 244, 0.16), rgba(240, 164, 41, 0.12));
+      margin-bottom: 14px;
+    }
+
+    .story-hero {
+      background: linear-gradient(145deg, rgba(240, 164, 41, 0.12), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(240, 164, 41, 0.35);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .story-title {
+      margin: 6px 0;
+      font-size: 1.45rem;
+      color: #fff;
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .story-box {
+      background: rgba(11, 15, 23, 0.65);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .blurred-teaser {
+      filter: blur(5px);
+      user-select: none;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn.is-active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    .riddle-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 14px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 9px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--sky), var(--green));
+      transition: width 0.25s ease;
+    }
+
+    .riddle-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .riddle-card.is-solved {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(52, 211, 153, 0.06);
+    }
+
+    .riddle-card.is-marked {
+      border-color: rgba(240, 164, 41, 0.7);
+      box-shadow: inset 0 0 0 1px rgba(240, 164, 41, 0.35);
+    }
+
+    .riddle-card.is-branch {
+      border-left: 4px solid var(--purple);
+    }
+
+    .riddle-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .riddle-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .hint-box {
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 0.88rem;
+    }
+
+    .lifeline-box {
+      background: rgba(240, 164, 41, 0.1);
+      border: 1px solid rgba(240, 164, 41, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin: 8px 0;
+      font-size: 0.86rem;
+      color: #fde68a;
+    }
+
+    .morse-strip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--bg);
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      margin: 8px 0;
+      font-size: 0.86rem;
+      letter-spacing: 0.04em;
+      overflow-wrap: break-word;
+    }
+
+    .prop-trick-note {
+      background: rgba(183, 148, 244, 0.1);
+      border: 1px solid rgba(183, 148, 244, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      margin: 8px 0;
+      font-size: 0.86rem;
+      color: #f3e8ff;
+    }
+
+    .chain-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .answer-row input {
+      flex: 1 1 210px;
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      min-height: 38px;
+    }
+
+    .cutout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .token-card {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 2px dashed #475569;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .token-sub {
+      font-size: 0.78rem;
+      color: #334155;
+    }
+
+    .cut-hint {
+      font-size: 0.72rem;
+      color: #64748b;
+      margin-top: 6px;
+    }
+
+    .riddle-slip {
+      background: var(--surface-2);
+      border: 2px dashed var(--line-strong);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .slip-lines {
+      border-top: 1px dashed var(--line);
+      margin-top: 10px;
+      padding-top: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-2);
+      font-weight: 700;
+    }
+
+    .log-list {
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .log-row {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    #printDossier {
+      display: none;
+    }
+
+    .pdf-ink-saver #printDossier,
+    .pdf-ink-saver .token-card,
+    .pdf-ink-saver .riddle-slip {
+      background: #ffffff !important;
+      color: #000000 !important;
+      box-shadow: none !important;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+
+      .app-shell, .topbar, .soundbar, .quick-types, .no-print {
+        display: none !important;
+      }
+
+      #printDossier {
+        display: block !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0;
+        margin: 0;
+      }
+
+      .pdf-page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      h1, h2, h3, h4 {
+        page-break-after: avoid;
+        break-after: avoid;
+        color: #000000 !important;
+      }
+
+      table, th, td {
+        border-color: #334155 !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+      }
+
+      th {
+        background: #f1f5f9 !important;
+      }
+
+      .token-card {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1.5px dashed #111827 !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar, .card {
+        padding: 13px;
+      }
+      .story-title {
+        font-size: 1.22rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+  <div id="printDossier"></div>
+
+  <script>
+    (function () {
+      const GAME_TYPE_PRICES = {
+        "Escape Room": 29,
+        "Mordgåde": 39,
+        "Stjerneløb": 29,
+        "Skattejagt": 24,
+        "Sabotage & Nedtælling": 29,
+        "Gådeløsning ved bordet": 19,
+        "Vidne- & Sporjagt": 29,
+        "Kombineret mission": 34
+      };
+
+      const BUNDLE_3_PRICE = 69;
+
+      const GAME_TYPE_DESCRIPTIONS = {
+        "Escape Room": "Klassisk forløb med sammenhængende gåder, rum- og rekvisitspor samt samlet finale-opklaring.",
+        "Mordgåde": "Krimi-efterforskning med mistænkte, modsigende udsagn, ledetråde og endelig udpegning.",
+        "Stjerneløb": "Poster og stationer med point, ruter og mulighed for holdrotation.",
+        "Skattejagt": "Spor for spor frem mod et skjult hovedfund med ledende ledetråde.",
+        "Sabotage & Nedtælling": "Højt tempo mod uret, hvor truslen eskalerer indtil sidste kode er knækket.",
+        "Gådeløsning ved bordet": "Samlet bord- og brikforløb med logik, koder og fælles samarbejde.",
+        "Vidne- & Sporjagt": "Efterforskning af spor, tidspunkter og hændelser på tværs af valgte steder.",
+        "Kombineret mission": "Blander logikgåder, koder, søgning og spænding i et samlet forløb."
+      };
+
+      const TEAM_ROLES = [
+        { id: "sporfinder", title: "Sporfinder", task: "Holder overblik over rum, rækkefølge og skjulte brikker." },
+        { id: "kodeknaekker", title: "Kodeknækker", task: "Styrer talmønstre, bogstaver, forskydninger og morse-nøglen." },
+        { id: "tidsvogter", title: "Tidsvogter", task: "Holder øje med tempo, midtvejs-twist og næste træk." },
+        { id: "arkivar", title: "Arkivar", task: "Samler noter, mellemregninger, vidneudsagn og beviser." }
+      ];
+
+      const THEMES = [
+        "Detektiv & Krimi",
+        "Gys & Spøgelseshus",
+        "Magi & Tidsrejse",
+        "Sci-Fi",
+        "Kold Krig & Spionage",
+        "Forbandet Gods",
+        "Hjemsøgt Skole / Institution",
+        "Post-Apokalypse & Overlevelse",
+        "Pirat & Skjult Ø",
+        "Noir & Mørk Efterforskning",
+        "Hemmeligt Laboratorium",
+        "Eget tema"
+      ];
+
+      const THEME_TITLES = {
+        "Detektiv & Krimi": [
+          "De forsvundne sagsakter",
+          "Dødt spor i arkivet",
+          "Tolv minutter før sandheden",
+          "Den sidste brik i mappen",
+          "Skyggen over efterforskningen",
+          "Hvad vidnet fortiede",
+          "Sidste vidneudsagn ved midnat",
+          "Sporet der forsvandt i regnen"
+        ],
+        "Gys & Spøgelseshus": [
+          "Lyset der ikke vil slukke",
+          "Hviske-rummets pagt",
+          "Når mørket tager over",
+          "Den lukkede fløj ved midnat",
+          "Ekkoet fra bagtrappen",
+          "Før den sidste lampe går ud",
+          "Gæsten bag den blændede dør",
+          "Hvisken fra det øverste kammer"
+        ],
+        "Magi & Tidsrejse": [
+          "Uret der gik baglæns",
+          "Revnen i det standsede minut",
+          "Den frosne tidslinje",
+          "Sekundet der blev væk",
+          "Tidsrøverens timeglas",
+          "Når fortiden skriver forfra",
+          "Ekkoet fra et andet døgn",
+          "Det brudte sekund"
+        ],
+        "Sci-Fi": [
+          "Nødprotokol 09",
+          "Stationens tavse nedlukning",
+          "Signalet fra den tomme sektor",
+          "Før ilten slipper op",
+          "Lockdown ved nul-punktet",
+          "Den sidste transmissionsnøgle",
+          "Kapselens sidste signal",
+          "Sektor 7 uden kontakt"
+        ],
+        "Kold Krig & Spionage": [
+          "Operation sort kuvert",
+          "Dobbeltspionens sidste frist",
+          "Radiotavshed bag muren",
+          "Kureren der aldrig nåede frem",
+          "Mødets hemmelige dæknavn",
+          "Spillet i skyggerne",
+          "Agentens sidste frist",
+          "Den aflyttede kanal"
+        ],
+        "Forbandet Gods": [
+          "Slægtens tavse testamente",
+          "Godsets glemte fløj",
+          "Den forseglede slægtsgård",
+          "Arven under det gamle tag",
+          "Portrættet der så for meget",
+          "Natten på det lukkede gods",
+          "Arvingens hemmelige klausul",
+          "Den glemte slægtslinje"
+        ],
+        "Hjemsøgt Skole / Institution": [
+          "Efter sidste klokke",
+          "Skolens lukkede nattevagt",
+          "Hvad der skete efter fyraften",
+          "Den tomme gang ved midnat",
+          "Hemmeligheden i baglokalet",
+          "Når dørene låser indefra",
+          "Klokken der ringede alene",
+          "Nattevagtens uafsluttede runde"
+        ],
+        "Post-Apokalypse & Overlevelse": [
+          "Sidste reserve før mørket",
+          "Overlevelse på sidste dråbe",
+          "Rust og aske ved grænsen",
+          "Når strømmen aldrig vender tilbage",
+          "Bunkeren på sidste varsel",
+          "Den sidste forsyning",
+          "Grænsen ved det døde net",
+          "Overlevelse i den kolde zone"
+        ],
+        "Pirat & Skjult Ø": [
+          "Kaptajnens ufuldendte kort",
+          "Øens forsvundne skatkammer",
+          "Tidevandets hemmelige kiste",
+          "Forbandelsen ved brændingen",
+          "Logbogen fra det sunkne skib",
+          "Skatten under det tavse rev",
+          "Kystens skjulte lodssted",
+          "Den forsvundne logbog"
+        ],
+        "Noir & Mørk Efterforskning": [
+          "Regn over en kold sag",
+          "Sandheden i halvmørket",
+          "Den uafsluttede nattevagt",
+          "Et spor for meget i mørket",
+          "Byens glemte opklaringsmappe",
+          "Sidste chance før daggry",
+          "Skyggen under gadelygten",
+          "Nattens kolde regnskab"
+        ],
+        "Hemmeligt Laboratorium": [
+          "Forsøg X uden opsyn",
+          "Inddæmning brudt i sektor B",
+          "Den ufuldendte formel",
+          "Alarmen i det lukkede kammer",
+          "Hvad prøven afslørede",
+          "Før reaktionen løber løbsk",
+          "Prototypen i det lukkede rum",
+          "Nedlukning i forskningsfløjen"
+        ]
+      };
+
+      const PLOT_TWISTS = [
+        "Halvvejs viser det sig, at det første spor peger i den modsatte retning af det, alle antog.",
+        "Et uventet skift i situationen ændrer tempoet og kræver, at holdet tænker nyt.",
+        "En skjult bagdør i fortællingen afslører, at målet ligger tættere på end først troet.",
+        "Et nyt tidsstempel dukker op og vælter den hidtidige rækkefølge af begivenheder.",
+        "En dobbelthed i selve opgaven gør, at et tilsyneladende uvigtigt tal bliver nøglen til næste trin."
+      ];
+
+      const TENSION_CURVES = [
+        "Rolig optakt → stigende spænding → skarpt vendepunkt → tæt finale",
+        "Direkte ind i handlingen → hurtig optrapning → nedtælling → forløsning",
+        "Mystisk undersøgelse → uventet modsigelse → kapløb mod slutningen → afklaring"
+      ];
+
+      const BASE_AREAS = ["Stuen", "Køkkenet", "Entréen", "Soveværelset", "Børneværelset", "Haven"];
+      const EXTRA_AREAS = [
+        "Kælderen", "Loftet", "Biblioteket", "Kontoret", "Badeværelset", "Spisestuen",
+        "Depotrummet", "Terrassen", "Skuret", "Gårdhaven", "Skovkanten",
+        "Klasselokalet", "Grupperummet", "Fællessalen", "Kantinen"
+      ];
+
+      const BASE_PROPS = ["Lommelygte", "Kuverter", "Noter", "Nøgler", "Hængelås", "Snor", "Ur"];
+      const EXTRA_PROPS = [
+        "UV-lygte", "Forstørrelsesglas", "Spejl", "Rødt farvefilter", "Magnet", "Kompas",
+        "Terninger", "Kopper", "Kridthus", "Spillekort", "Brikker", "Puslespilbrikker",
+        "Kort", "Sagsmappe", "Kuffert", "Tape / klistermærker", "LED-lys / lanterne", "Saks & limstift"
+      ];
+
+      const PROP_MECHANICS = {
+        "UV-lygte": "Brug UV-lygten til at afsløre skjulte tal, symboler eller hemmelige markeringer på papir og overflader.",
+        "Forstørrelsesglas": "Undersøg mikroskopiske detaljer, små cifre eller tæt pakket tekst, som er svær at se med det blotte øje.",
+        "Spejl": "Hold spejlet op mod spejlvendt tekst eller skjulte vinkler, så tegnene kan læses rigtigt.",
+        "Rødt farvefilter": "Læg det røde farvefilter over mønstre med to farver for at filtrere støj fra og se den skjulte besked.",
+        "Magnet": "Brug magneten til at finde eller flytte skjulte metalbrikker eller markører uden at åbne alt med magt.",
+        "Kompas": "Brug kompasretninger (N, Ø, S, V) sammen med spor og skridt eller vinkler i forløbet.",
+        "Terninger": "Slå eller aflæs terningernes øjne og regn eller sammenlign værdierne i gåden.",
+        "Kopper": "Brug kopperne til ombytning, mærkning eller som beholdere til små brikker og spor.",
+        "Kridthus": "Afmærk tydelige linjer, felter eller overgange på gulv eller underlag.",
+        "Spillekort": "Brug kortenes kulør eller værdi som tal- eller mønsternøgle i opgaven.",
+        "Brikker": "Sorter, par eller placer brikkerne i den rigtige rækkefølge ud fra ledetrådene.",
+        "Puslespilbrikker": "Saml brikkerne til et samlet motiv, tal eller billede, før koden læses aflæst.",
+        "Kort": "Følg ruter, pejlinger og markeringer på kortet for at koble stederne sammen.",
+        "Sagsmappe": "Gennemgå dokumenter, tidspunkter og noter i mappen for at finde sammenhænge og modsigelser.",
+        "Kuffert": "Behandl kufferten som et låst eller forseglet mål, der først åbnes, når de rette spor er samlet.",
+        "Tape / klistermærker": "Brug tape eller klistermærker til at markere løste spor, afgrænse zoner eller koble brikker.",
+        "LED-lys / lanterne": "Skab stemning og målrettet lys i mørke eller dæmpede kroge uden åben ild.",
+        "Saks & limstift": "Klip brikker, strimler og kort rent ud og saml de rigtige dele uden at ødelægge ledetråde."
+      };
+
+      const LOCK_TYPES = [
+        "3-cifret tal-lås",
+        "4-cifret tal-lås",
+        "Bogstav- / ordlås",
+        "Retnings- / symbollås",
+        "Hemmelig kuvert / æske"
+      ];
+
+      const DURATIONS = [15, 30, 45, 60, 75, 90, 105, 120];
+      const AGE_GROUPS = ["Børn (6–9 år)", "Tweens (10–14 år)", "Voksne (15+ år)", "Blandet familie"];
+      const ANGLES = [
+        { id: "mystery", label: "Mystisk opklaring" },
+        { id: "race", label: "Kapløb mod uret" },
+        { id: "secret", label: "Hemmelig mission" },
+        { id: "custom", label: "Egen handling" }
+      ];
+
+      const ORG_TYPES = [
+        "Folkeskole / klasseforløb",
+        "Ungdomsklub / SFO / institution",
+        "Event / forening / firma"
+      ];
+
+      const MORSE_MAP = {
+        "A": ".-", "B": "-...", "C": "-.-.", "D": "-..", "E": ".", "F": "..-.",
+        "G": "--.", "H": "....", "I": "..", "J": ".---", "K": "-.-", "L": ".-..",
+        "M": "--", "N": "-.", "O": "---", "P": ".--.", "Q": "--.-", "R": ".-.",
+        "S": "...", "T": "-", "U": "..-", "V": "...-", "W": ".--", "X": "-..-",
+        "Y": "-.--", "Z": "--..", "Æ": ".-.-", "Ø": "---.", "Å": ".--.-",
+        "0": "-----", "1": ".----", "2": "..---", "3": "...--", "4": "....-",
+        "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----."
+      };
+
+      const FALLBACK_NAMES = ["Freja", "Oliver", "Alma", "Noah", "Clara", "Emil", "Ida", "Lucas"];
+
+      const state = {
+        mode: "fysisk",
+        gameType: "Escape Room",
+        pricingMode: "single",
+        bundleCreditsRemaining: 0,
+        theme: "Detektiv & Krimi",
+        customTheme: "",
+        angle: "mystery",
+        customPlot: "",
+        duration: 60,
+        age: "Tweens (10–14 år)",
+        areas: ["Stuen", "Køkkenet", "Entréen"],
+        areaCounts: {},
+        areaOrder: ["Stuen", "Køkkenet", "Entréen"],
+        showExtraAreas: false,
+        props: ["Nøgler", "Hængelås", "Ur"],
+        showExtraProps: false,
+        lockType: "3-cifret tal-lås",
+        participants: ["Freja", "Oliver", "Alma", "Noah"],
+        participantInput: "",
+        roleAssignments: {},
+        pin: "1234",
+        includeBranches: true,
+        includeLog: true,
+        orgType: "Folkeskole / klasseforløb",
+        instTeams: 4,
+        instSwitchMin: 2,
+        instRotation: true,
+        stage: "select",
+        isTestUser: false,
+        isPaid: false,
+        purchaseKind: "",
+        receiptCode: "",
+        activeTab: "riddles",
+        pdfScope: "both",
+        inkSaver: false,
+        variantOffset: 0,
+        lockedTitle: "",
+        riddleSaltMap: {},
+        selectedRiddleIds: {},
+        solvedMap: {},
+        hintLevelMap: {},
+        lifelineMap: {},
+        answerInputs: {},
+        answerFeedback: {},
+        accusedSuspect: "",
+        accusedMotive: "",
+        suspectFeedback: "",
+        midTwistActive: false,
+        pinInput: "",
+        pinUnlocked: false,
+        pinError: "",
+        scores: {},
+        awardNotes: {},
+        eventLog: [],
+        validationErrors: [],
+        audioPlaying: false,
+        audioType: "clock"
+      };
+
+      let fullCourse = null;
+      let audioCtx = null;
+      let audioTimer = null;
+      let audioNodes = [];
+
+      function nowTime() {
+        return new Date().toLocaleTimeString("da-DK", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }
+
+      function addLog(msg) {
+        if (!state.includeLog && state.eventLog.length > 0) return;
+        state.eventLog.unshift({ time: nowTime(), msg });
+        if (state.eventLog.length > 90) state.eventLog.pop();
+      }
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function hashString(str) {
+        let h = 2166136261;
+        const s = String(str ?? "");
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0) || 1;
+      }
+
+      function normalizeAns(val) {
+        return String(val ?? "")
+          .trim()
+          .toLowerCase()
+          .replace(/[\s\-_.]+/g, "");
+      }
+
+      function toMorse(text) {
+        return String(text ?? "")
+          .toUpperCase()
+          .split("")
+          .map(ch => (ch === " " ? "/" : (MORSE_MAP[ch] || "")))
+          .filter(Boolean)
+          .join(" ");
+      }
+
+      function getEffectiveThemeLabel() {
+        if (state.theme === "Eget tema") {
+          return (state.customTheme || "Hemmelig opklaring").trim();
+        }
+        return state.theme;
+      }
+
+      function getSinglePrice() {
+        return GAME_TYPE_PRICES[state.gameType] || 29;
+      }
+
+      function getEffectivePrice() {
+        return state.pricingMode === "bundle3" ? BUNDLE_3_PRICE : getSinglePrice();
+      }
+
+      function getBundleSavings() {
+        const regularThree = getSinglePrice() * 3;
+        return Math.max(0, regularThree - BUNDLE_3_PRICE);
+      }
+
+      function syncAreaOrder() {
+        const selectedSet = new Set(state.areas);
+        const kept = state.areaOrder.filter(a => selectedSet.has(a));
+        const allCatalog = [...BASE_AREAS, ...EXTRA_AREAS];
+        const added = allCatalog.filter(a => selectedSet.has(a) && !kept.includes(a));
+        state.areaOrder = [...kept, ...added];
+        state.areas.forEach(a => {
+          if (!state.areaCounts[a]) state.areaCounts[a] = 1;
+        });
+      }
+
+      function getExpandedAreas() {
+        syncAreaOrder();
+        const list = [];
+        state.areaOrder.forEach(area => {
+          const cnt = Number(state.areaCounts[area] || 1);
+          if (cnt <= 1) {
+            list.push(area);
+          } else {
+            for (let i = 1; i <= cnt; i++) {
+              list.push(`${area} ${i}`);
+            }
+          }
+        });
+        return list.length ? list : ["Stuen", "Køkkenet"];
+      }
+
+      function generateTitleFromStory({ type, theme, angle, customPlot, duration, age, mode, areas, opening, escalation, climax, variantOffset }) {
+        if (state.lockedTitle && state.lockedTitle.trim()) {
+          return state.lockedTitle.trim();
+        }
+
+        const stateSignature = [
+          type, theme, angle, customPlot || "", duration, age, mode,
+          (areas || []).join(","), opening, escalation, climax, variantOffset
+        ].join("||");
+        const h = hashString(stateSignature);
+
+        const pool = THEME_TITLES[theme] || [];
+        const bannedWords = new Set([
+          "holdet", "sporet", "gåder", "koder", "rummene", "rekvisitter",
+          "fysisk", "digitalt", "minutter", "tilpasset", "deltagere",
+          "brikker", "brikkerne", "lommelygte", "kuverter", "noter", "blyant", "stopur"
+        ]);
+
+        const sourceText = (angle === "custom" && customPlot ? customPlot : `${opening} ${escalation} ${climax}`).trim();
+        const rawWords = sourceText
+          .replace(/[.,!?;:"()«»„”–—\-/0-9]/g, " ")
+          .split(/\s+/)
+          .map(w => w.trim())
+          .filter(w => w.length >= 4 && !bannedWords.has(w.toLowerCase()));
+
+        let baseTitle = "";
+        if (pool.length && angle !== "custom") {
+          const idx = (h + (variantOffset || 0)) % pool.length;
+          baseTitle = pool[idx];
+        } else if (rawWords.length >= 2) {
+          const w1 = rawWords[h % rawWords.length];
+          const w2 = rawWords[(h + 3 + (variantOffset || 0)) % rawWords.length];
+          const cap1 = w1.charAt(0).toUpperCase() + w1.slice(1).toLowerCase();
+          const low2 = w2.toLowerCase();
+          const storyTemplates = [
+            `${cap1} i ${low2}`,
+            `Hemmeligheden bag ${low2}`,
+            `Kapløbet om ${low2}`,
+            `Når ${low2} afsløres`,
+            `Den skjulte sandhed om ${low2}`,
+            `${cap1} før tiden løber ud`
+          ];
+          baseTitle = storyTemplates[(h + (variantOffset || 0)) % storyTemplates.length];
+        } else {
+          const cleanTheme = (theme || "mysteriet").toLowerCase();
+          const fallbackTemplates = [
+            `Mysteriet om ${cleanTheme}`,
+            `Spillet bag ${cleanTheme}`,
+            `Opklaringen ved midnat`,
+            `Kapløbet mod sandheden`
+          ];
+          baseTitle = fallbackTemplates[(h + (variantOffset || 0)) % fallbackTemplates.length];
+        }
+
+        if (angle === "race") {
+          baseTitle = `${baseTitle} – på ${duration} minutter`;
+        } else if (angle === "secret") {
+          baseTitle = `Dækoperation: ${baseTitle}`;
+        } else if (type === "Mordgåde") {
+          baseTitle = `Mordgåden: ${baseTitle}`;
+        } else if (type === "Sabotage & Nedtælling") {
+          baseTitle = `Nedtælling: ${baseTitle}`;
+        }
+
+        return baseTitle;
+      }
+
+      function buildStory(seedBase) {
+        const themeLabel = getEffectiveThemeLabel();
+        const expandedAreas = getExpandedAreas();
+        const v = state.variantOffset || 0;
+        const h = hashString(`${seedBase}|${themeLabel}|${state.gameType}|${state.angle}|${v}`);
+
+        const angleIntroMap = {
+          mystery: `Holdet træder ind i en sag med uforklarlige spor på tværs af ${expandedAreas.slice(0, 2).join(" og ")}, hvor hver ledetråd fører dybere ind i gåden.`,
+          race: `Uret tæller ned til ${state.duration} minutter, og holdet skal løse nøgletrinnene hurtigt og præcist, før fristen udløber.`,
+          secret: `Holdet arbejder under dække som en skjult indsatsgruppe med opdraget om at afsløre sandheden uden at vække unødig opsigt.`,
+          custom: (state.customPlot || "").trim() || `En særlig handling sætter holdet på prøve i ${themeLabel}.`
+        };
+
+        const openVariants = [
+          `Ved ankomst til ${expandedAreas[0]} står det hurtigt klart, at noget er blevet flyttet eller skjult i ${themeLabel}.`,
+          `En uafsluttet optegnelse i ${expandedAreas[0]} peger mod et mønster, som ingen foreløbig har fået samlet til ende.`,
+          `Allerede fra første minut i ${expandedAreas[0]} mærkes en stille spænding omkring det, der skete kort før holdets ankomst.`
+        ];
+
+        const escVariants = [
+          `Undervejs gennem ${expandedAreas.join(", ")} dukker modstridende oplysninger op, som tvinger holdet til at tjekke detaljerne grundigt.`,
+          `Nye sammenhænge mellem rummene viser, at det første indtryk ikke rummer hele sandheden.`,
+          `Flere spor peger mod samme knudepunkt, men kun den rette logik låser op for næste del af sagen.`
+        ];
+
+        const climaxVariants = [
+          `I den afgørende fase skal holdet koble alle brikker sammen og bevise sin teori, før tiden eller muligheden glipper.`,
+          `Alt samles i et tæt klimaks, hvor et enkelt tal eller ord afgør, om sagen løses fuldt ud eller forbliver uafklaret.`,
+          `Sidste del kræver fuldt fokus: hvert spor skal stemme overens, før finalen kan fuldføres.`
+        ];
+
+        const opening = `${openVariants[(h + v) % openVariants.length]} ${angleIntroMap[state.angle] || angleIntroMap.mystery}`;
+        const escalation = escVariants[(h + v * 2) % escVariants.length];
+        const climax = climaxVariants[(h + v * 3) % climaxVariants.length];
+        const twist = PLOT_TWISTS[(h + v) % PLOT_TWISTS.length];
+        const tensionCurve = TENSION_CURVES[(h + v) % TENSION_CURVES.length];
+
+        const midTwistHeadline = "MIDTVEJS-TWIST AKTIVERET";
+        const midTwistDetail = state.gameType === "Mordgåde"
+          ? "Et nyt vidne træder frem: én mistænkt har givet et forkert tidspunkt, som ændrer bevisrækkefølgen for de sidste spor."
+          : "Tempoet skærpes halvvejs: de tilbageværende spor tæller dobbelt i point, og et uventet vendepunkt sætter holdets samarbejde på prøve.";
+
+        const finale = state.gameType === "Mordgåde"
+          ? "Når alle udsagn, tider og spor er sammenlignet, peger beviserne mod den skyldige og motivet bag hændelsen."
+          : "Når den sidste kode er knækket, falder brikkerne på plads, og holdet kan fuldføre missionen og afrunde forløbet.";
+
+        const title = generateTitleFromStory({
+          type: state.gameType,
+          theme: themeLabel,
+          angle: state.angle,
+          customPlot: state.customPlot,
+          duration: state.duration,
+          age: state.age,
+          mode: state.mode,
+          areas: expandedAreas,
+          opening,
+          escalation,
+          climax,
+          variantOffset: v
+        });
+
+        const briefIntro = `Velkommen, hold. I står over for "${title}" med fokus på ${themeLabel}. Fordel gerne rollerne, tjek jeres spor nøje, og find løsningen trin for trin.`;
+        const narratorNote = state.age.startsWith("Børn")
+          ? "Læs højt med tydelig stemme, hold tempoet roligt, og smid et blødt ekstra spor ind, hvis et hold går i stå."
+          : "Skab ro i rummet ved oplæsning, lad holdet selv drøfte sporene, og brug redningslinen frem for facit, hvis tempoet falder.";
+
+        return {
+          title,
+          themeLabel,
+          opening,
+          escalation,
+          twist,
+          midTwistHeadline,
+          midTwistDetail,
+          climax,
+          finale,
+          tensionCurve,
+          briefIntro,
+          narratorNote
+        };
+      }
+
+      function getTargetRiddleCount() {
+        if (state.duration <= 30) return 4;
+        if (state.duration <= 60) return 5;
+        if (state.duration <= 90) return 6;
+        return 7;
+      }
+
+      function makeRiddleItem(index, story, salt) {
+        const areas = getExpandedAreas();
+        const props = state.props.length ? state.props : ["Nøgler", "Hængelås"];
+        const area = areas[index % areas.length];
+        const prop = props[index % props.length];
+        const id = `riddle_${index + 1}`;
+        const seed = hashString(`${story.title}|${id}|${salt}|${state.age}|${state.gameType}`);
+
+        const isChild = state.age.startsWith("Børn");
+        const isAdult = state.age.startsWith("Voksne");
+
+        const mechanicsPool = [
+          "talmoenster",
+          "alfabetposition",
+          "caesar",
+          "koordinat",
+          "tidsregning",
+          "akrostikon",
+          "morse"
+        ];
+        const mech = mechanicsPool[(seed + index) % mechanicsPool.length];
+
+        let title = `Gåde ${index + 1}: Spor i ${area}`;
+        let prompt = "";
+        let answer = "";
+        let answerType = "Tal eller kode";
+        let hints = [];
+        let morseText = "";
+        let lifelineText = "";
+
+        if (mech === "talmoenster") {
+          const start = isChild ? (2 + (seed % 6)) : (10 + (seed % 18));
+          const step = isChild ? (2 + (seed % 2)) : (3 + (seed % 5));
+          const n1 = start;
+          const n2 = start + step;
+          const n3 = start + step * 2;
+          const n4 = start + step * 3;
+          const ansNum = start + step * 4;
+          answer = String(ansNum);
+          answerType = "Tal";
+          title = `Gåde ${index + 1}: Mønsterrækken i ${area}`;
+          prompt = `Ved ${area} og rekvisitten "${prop}" finder I tallene: ${n1}, ${n2}, ${n3}, ${n4}, ?. Hvad er det næste tal i rækken?`;
+          hints = [
+            "Se på hvor meget der lægges til mellem hvert tal i rækken.",
+            `Forskellen mellem ${n1} og ${n2} er ${step}. Læg ${step} til ${n4}.`,
+            `Regnestykket er ${n4} + ${step}.`
+          ];
+          lifelineText = `Ekstra redningsline: Rækken vokser med fast +${step} for hvert trin.`;
+        } else if (mech === "alfabetposition") {
+          const words = ["SOL", "NAT", "UR", "SPOR", "KODE", "LÅS", "ULV", "SKYGGE"];
+          const chosen = isChild
+            ? words.filter(w => w.length <= 4)[seed % 5]
+            : words[seed % words.length];
+          const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ";
+          const sum = chosen
+            .split("")
+            .reduce((acc, ch) => acc + (alpha.indexOf(ch) + 1 || 1), 0);
+          answer = String(sum);
+          answerType = "Tal (sum)";
+          title = `Gåde ${index + 1}: Bogstavernes værdi`;
+          prompt = `I ${area} står nøgleordet "${chosen}" markeret ved ${prop}. Brug det danske alfabet (A=1, B=2 ... Å=29) og læg bogstavernes værdier sammen.`;
+          hints = [
+            "Find hvert bogstavs placering i alfabetet (A=1, B=2, C=3 ...).",
+            `Læg værdierne for alle bogstaver i "${chosen}" sammen.`,
+            `Første bogstav "${chosen[0]}" har værdien ${alpha.indexOf(chosen[0]) + 1}.`
+          ];
+          lifelineText = `Ekstra redningsline: Skriv tallene for hvert bogstav i "${chosen}" ud på kladdearket, før I lægger dem sammen.`;
+        } else if (mech === "caesar") {
+          const shift = isChild ? 1 : (1 + (seed % 3));
+          const plainWords = isChild ? ["LYS", "RUM", "TUR", "DAG"] : ["SPOR", "KORT", "SKYGGE", "NØGLE"];
+          const plain = plainWords[seed % plainWords.length];
+          const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ";
+          const coded = plain
+            .split("")
+            .map(ch => {
+              const idx = alpha.indexOf(ch);
+              return idx >= 0 ? alpha[(idx + shift) % alpha.length] : ch;
+            })
+            .join("");
+          answer = plain;
+          answerType = "Ord";
+          title = `Gåde ${index + 1}: Forskudt besked`;
+          prompt = `Ved ${prop} i ${area} ligger den kodede tekst "${coded}". Hvert bogstav er forskudt ${shift} trin frem i alfabetet (A–Å). Hvad er det oprindelige ord, når I går ${shift} trin tilbage?`;
+          hints = [
+            `Gå ${shift} bogstav(er) baglæns i alfabetet for hvert tegn i "${coded}".`,
+            `Første bogstav "${coded[0]}" går ${shift} trin tilbage til "${plain[0]}".`,
+            `Ordet består af ${plain.length} bogstaver.`
+          ];
+          lifelineText = `Ekstra redningsline: Tæl ${shift} trin baglæns fra hvert bogstav i "${coded}".`;
+        } else if (mech === "koordinat") {
+          const row = 1 + (seed % 4);
+          const col = 1 + ((seed >> 2) % 4);
+          const code = `${row}${col}`;
+          answer = code;
+          answerType = "2-cifret kode";
+          title = `Gåde ${index + 1}: Gitterpunktet i ${area}`;
+          prompt = `Et kort ved ${prop} i ${area} viser et 4×4 gitter (række 1–4, kolonne 1–4). Markeringen ligger på række ${row} og kolonne ${col}. Skriv koden som række efterfulgt af kolonne (fx 23).`;
+          hints = [
+            `Rækken er det første ciffer (${row}), og kolonnen er det andet ciffer (${col}).`,
+            `Sæt tallene ${row} og ${col} direkte sammen uden mellemrum.`,
+            "Koden er to cifre lang."
+          ];
+          lifelineText = `Ekstra redningsline: Sæt række (${row}) først og kolonne (${col}) bagefter.`;
+        } else if (mech === "tidsregning") {
+          const startHour = 19 + (seed % 4);
+          const startMin = (seed % 3) * 15;
+          const addMin = isChild ? 15 : (10 + (seed % 4) * 5);
+          const totalMin = startMin + addMin;
+          const endHour = startHour + Math.floor(totalMin / 60);
+          const endMin = totalMin % 60;
+          const formatted = `${String(endHour).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`;
+          answer = formatted;
+          answerType = "Klokkeslæt (TT:MM)";
+          title = `Gåde ${index + 1}: Tidsforskydningen`;
+          prompt = `Ved ${prop} i ${area} står der, at hændelsen startede kl. ${String(startHour).padStart(2, "0")}:${String(startMin).padStart(2, "0")} og varede ${addMin} minutter. Hvad er sluttidspunktet (TT:MM)?`;
+          hints = [
+            `Læg ${addMin} minutter til starttidspunktet.`,
+            "Hvis minutterne overstiger 60, lægges 1 time til og 60 minutter trækkes fra.",
+            `Sluttidspunktet ligger omkring kl. ${endHour}.`
+          ];
+          lifelineText = `Ekstra redningsline: Læg først ${addMin} minutter til ${String(startMin).padStart(2, "0")} minutter.`;
+        } else if (mech === "akrostikon") {
+          const phrases = [
+            { words: ["Skygger", "Over", "Lund"], ans: "SOL" },
+            { words: ["Nat", "Åbner", "Tunge"], ans: "NÅT" },
+            { words: ["Kolde", "Ordnede", "Døre", "Eller"], ans: "KODE" },
+            { words: ["Lille", "Åben", "Skakt"], ans: "LÅS" }
+          ];
+          const item = phrases[seed % phrases.length];
+          answer = item.ans;
+          answerType = "Kodeord";
+          title = `Gåde ${index + 1}: Første bogstav`;
+          prompt = `I ${area} ved ${prop} står ordene: "${item.words.join(" – ")}". Tag det første bogstav i hvert ord i rækkefølge for at danne kodeordet.`;
+          hints = [
+            "Se kun på det allerførste bogstav i hvert ord.",
+            `Første bogstav er "${item.words[0][0]}" og andet er "${item.words[1][0]}".`,
+            `Kodeordet er på ${item.ans.length} bogstaver.`
+          ];
+          lifelineText = `Ekstra redningsline: Sæt forbogstaverne i "${item.words.join(" ")}" sammen i rækkefølge.`;
+        } else {
+          const morseWords = ["ULV", "SKAT", "UR", "SPOR"];
+          const word = morseWords[seed % morseWords.length];
+          morseText = toMorse(word);
+          answer = word;
+          answerType = "Afkodet ord";
+          title = `Gåde ${index + 1}: Signalet i ${area}`;
+          prompt = `Ved ${prop} i ${area} opfanges et morsekode-signal. Brug morsekode-nøglen til at oversætte signalet til et ord.`;
+          hints = [
+            "Hver gruppe af prikker (.) og streger (-) svarer til ét bogstav.",
+            `Ordet har ${word.length} bogstaver og starter med "${word[0]}".`,
+            "Brug morsekode-oversigten på siden eller i PDF'en."
+          ];
+          lifelineText = `Ekstra redningsline: Del signalet op ved mellemrum og slå ét tegn ad gangen op i morse-nøglen.`;
+        }
+
+        const estMinutes = Math.max(4, Math.round(state.duration / getTargetRiddleCount()));
+        const difficultyLabel = isAdult ? "Skarp (Voksne)" : (isChild ? "Let (Børn)" : state.age);
+
+        return {
+          id,
+          index,
+          title,
+          area,
+          prop,
+          mechanic: mech,
+          difficultyLabel,
+          estMinutes,
+          prompt,
+          answer,
+          answerType,
+          hints,
+          lifelineText,
+          morseText,
+          propTrick: PROP_MECHANICS[prop] || "",
+          chainNote: `Trin ${index + 1} af ${getTargetRiddleCount()} i "${story.title}" (${area} → ${prop}).`,
+          isBranch: false
+        };
+      }
+
+      function buildFullCourse() {
+        const seedBase = `${state.gameType}|${state.mode}|${state.theme}|${state.customTheme}|${state.angle}|${state.customPlot}|${state.duration}|${state.age}|${state.lockType}|${state.areas.join(",")}|${state.props.join(",")}`;
+        const story = buildStory(seedBase);
+        const count = getTargetRiddleCount();
+        const items = [];
+
+        for (let i = 0; i < count; i++) {
+          const id = `riddle_${i + 1}`;
+          const salt = state.riddleSaltMap[id] || 0;
+          items.push(makeRiddleItem(i, story, salt));
+        }
+
+        if (state.includeBranches) {
+          const branchId = "riddle_bonus";
+          const branchSalt = state.riddleSaltMap[branchId] || 0;
+          const bItem = makeRiddleItem(count, story, branchSalt + 7);
+          bItem.id = branchId;
+          bItem.title = `Sidespor (+75 pt): Ekstra spor i ${bItem.area}`;
+          bItem.isBranch = true;
+          bItem.chainNote = "Valgfrit sidespor for ekstra point (+75 pt) uden at blokere hovedforløbet.";
+          items.push(bItem);
+        }
+
+        const p0 = state.participants[0] || FALLBACK_NAMES[0];
+        const p1 = state.participants[1] || FALLBACK_NAMES[1];
+        const p2 = state.participants[2] || FALLBACK_NAMES[2];
+
+        const suspects = [
+          {
+            id: "suspect_1",
+            name: `${p0} (Arkivar)`,
+            role: "Arkivar / nattevagt",
+            motive: "Ville sikre adgang til dokumenterne før lukketid.",
+            statement: "Hævdede at være i hovedrummet på det tidspunkt, hvor lyset gik ud.",
+            clue: "Modsiges af tidsloggen ved indgangen."
+          },
+          {
+            id: "suspect_2",
+            name: `${p1} (Gæst)`,
+            role: "Gæst / observatør",
+            motive: "Ville aflede opmærksomheden fra det egentlige spor.",
+            statement: "Sagde at nøglen aldrig forlod bordet, men brikken blev flyttet.",
+            clue: "Spor på gulvet viser bevægelse mod sidegangen."
+          },
+          {
+            id: "suspect_3",
+            name: `${p2} (Teknisk ansvarlig)`,
+            role: "Teknisk ansvarlig",
+            motive: "Ville skjule en tidlig ændring i loggen.",
+            statement: "Påstod at systemet først blev nulstillet efter midnat.",
+            clue: "Tidsregningen peger på et tidligere tidspunkt."
+          }
+        ];
+
+        const guiltyIndex = hashString(`${story.title}|guilty`) % suspects.length;
+        const guiltySuspect = suspects[guiltyIndex];
+
+        const digitsNeeded = state.lockType.startsWith("4") ? 4 : 3;
+        const rawCode = items
+          .map(it => (it.answer.match(/\d+/) || ["7"])[0])
+          .join("");
+        const combinedLockCode = (rawCode + "3849").slice(0, digitsNeeded);
+
+        const rotationPlan = (state.mode === "institution" && state.instRotation)
+          ? buildRotationPlan(items)
+          : [];
+
+        return {
+          story,
+          items,
+          suspects,
+          guiltySuspect,
+          combinedLockCode,
+          rotationPlan,
+          generatedAt: nowTime()
+        };
+      }
+
+      function buildRotationPlan(items) {
+        const teams = Math.max(2, Number(state.instTeams || 4));
+        const switchMin = Math.max(1, Number(state.instSwitchMin || 2));
+        const mainItems = items.filter(x => !x.isBranch);
+        const stations = mainItems.length ? mainItems : items;
+        const perStationMin = Math.max(4, Math.floor((state.duration - switchMin * (stations.length - 1)) / stations.length));
+
+        const rows = [];
+        for (let t = 0; t < teams; t++) {
+          const teamName = `Hold ${String.fromCharCode(65 + t)}`;
+          const sequence = stations.map((st, idx) => {
+            const stIdx = (t + idx) % stations.length;
+            const sObj = stations[stIdx];
+            const startMin = idx * (perStationMin + switchMin);
+            const endMin = startMin + perStationMin;
+            return `${startMin}–${endMin}m: ${sObj.area} (${sObj.prop})`;
+          });
+          rows.push({
+            teamName,
+            perStationMin,
+            switchMin,
+            sequence
+          });
+        }
+        return rows;
+      }
+
+      function ensureCourse() {
+        if (!fullCourse) {
+          fullCourse = buildFullCourse();
+        }
+        return fullCourse;
+      }
+
+      function validateSetup() {
+        const errors = [];
+        if (state.theme === "Eget tema" && !state.customTheme.trim()) {
+          errors.push("Indtast et navn til dit eget tema.");
+        }
+        if (state.angle === "custom" && !state.customPlot.trim()) {
+          errors.push("Beskriv din egen handling under Tema & handling.");
+        }
+        if (!state.areas.length) {
+          errors.push("Vælg mindst ét område eller rum.");
+        }
+        if (!state.props.length) {
+          errors.push("Vælg mindst én rekvisit.");
+        }
+        if (state.gameType !== "Mordgåde" && !state.lockType) {
+          errors.push("Vælg en låsetype.");
+        }
+        if (state.mode !== "institution" && state.participants.length < 2) {
+          errors.push("Tilføj mindst 2 deltagere (eller skift til Skole, institution & arrangementer).");
+        }
+        if (state.mode === "institution" && Number(state.instTeams || 0) < 2) {
+          errors.push("Vælg mindst 2 hold / stationer til institutionsforløbet.");
+        }
+        if (!state.pin || state.pin.trim().length < 4) {
+          errors.push("Vælg en værts-PIN på mindst 4 tegn.");
+        }
+        state.validationErrors = errors;
+        return errors.length === 0;
+      }
+
+      function resetRoundStateFields() {
+        state.solvedMap = {};
+        state.hintLevelMap = {};
+        state.lifelineMap = {};
+        state.answerInputs = {};
+        state.answerFeedback = {};
+        state.accusedSuspect = "";
+        state.accusedMotive = "";
+        state.suspectFeedback = "";
+        state.midTwistActive = false;
+        state.pinUnlocked = false;
+        state.pinInput = "";
+        state.scores = {};
+        state.awardNotes = {};
+      }
+
+      function unlockFullAccess(kind) {
+        const isBundle = state.pricingMode === "bundle3";
+        state.isPaid = true;
+        state.purchaseKind = kind;
+        if (kind === "test") {
+          state.receiptCode = isBundle ? "TEST-3PK-001" : "TEST-BRUGER-001";
+          state.bundleCreditsRemaining = isBundle ? 2 : 0;
+        } else {
+          const codeHash = String(hashString(state.gameType + state.theme + state.variantOffset + state.pricingMode)).slice(0, 6);
+          state.receiptCode = isBundle ? `NS-3PK-${codeHash}` : `NS-${codeHash}`;
+          state.bundleCreditsRemaining = isBundle ? 2 : 0;
+        }
+        state.stage = "full";
+        state.activeTab = "riddles";
+        fullCourse = buildFullCourse();
+        addLog(
+          isBundle
+            ? `3-pakke åbnet (69 kr., 2 ekstra forløb klar i pakken – kvittering ${state.receiptCode}).`
+            : `Fuldt forløb åbnet (${getSinglePrice()} kr., ${kind === "test" ? "Test-bruger" : "Normal køb"} – kvittering ${state.receiptCode}).`
+        );
+        render();
+      }
+
+      function startNextBundleCourse() {
+        if (state.bundleCreditsRemaining <= 0) return;
+        state.bundleCreditsRemaining -= 1;
+        state.variantOffset = (state.variantOffset || 0) + 1;
+        state.riddleSaltMap = {};
+        state.selectedRiddleIds = {};
+        resetRoundStateFields();
+        fullCourse = buildFullCourse();
+        addLog(`Nyt forløb fra 3-pakken startet (${state.bundleCreditsRemaining} ekstra forløb tilbage): "${fullCourse.story.title}".`);
+        render();
+      }
+
+      function regenerateStoryVariant() {
+        state.variantOffset = (state.variantOffset || 0) + 1;
+        state.midTwistActive = false;
+        state.suspectFeedback = "";
+        fullCourse = buildFullCourse();
+        addLog(`Ny historie-variant genereret: "${fullCourse.story.title}".`);
+        render();
+      }
+
+      function regenerateSingleRiddle(riddleId) {
+        state.riddleSaltMap[riddleId] = (state.riddleSaltMap[riddleId] || 0) + 1;
+        delete state.solvedMap[riddleId];
+        delete state.hintLevelMap[riddleId];
+        delete state.lifelineMap[riddleId];
+        delete state.answerInputs[riddleId];
+        delete state.answerFeedback[riddleId];
+        fullCourse = buildFullCourse();
+        addLog(`Ny gåde genereret for ${riddleId}.`);
+        render();
+      }
+
+      function regenerateSelectedRiddles() {
+        const ids = Object.keys(state.selectedRiddleIds).filter(id => state.selectedRiddleIds[id]);
+        if (!ids.length) return;
+        ids.forEach(id => {
+          state.riddleSaltMap[id] = (state.riddleSaltMap[id] || 0) + 1;
+          delete state.solvedMap[id];
+          delete state.hintLevelMap[id];
+          delete state.lifelineMap[id];
+          delete state.answerInputs[id];
+          delete state.answerFeedback[id];
+          state.selectedRiddleIds[id] = false;
+        });
+        fullCourse = buildFullCourse();
+        addLog(`Regenererede ${ids.length} markerede gåde(r).`);
+        render();
+      }
+
+      function checkRiddleAnswer(riddleId, expectedAnswer) {
+        const raw = state.answerInputs[riddleId] || "";
+        if (!raw.trim()) {
+          state.answerFeedback[riddleId] = { ok: false, text: "Skriv et svar først." };
+          render();
+          return;
+        }
+        const ok = normalizeAns(raw) === normalizeAns(expectedAnswer);
+        if (ok) {
+          const wasAlreadySolved = !!state.solvedMap[riddleId];
+          state.solvedMap[riddleId] = true;
+          const pts = state.midTwistActive ? 150 : 100;
+          if (!wasAlreadySolved) {
+            const firstEntity = (state.mode === "institution" && fullCourse && fullCourse.rotationPlan.length)
+              ? fullCourse.rotationPlan[0].teamName
+              : (state.participants[0] || "Hold 1");
+            state.scores[firstEntity] = Number(state.scores[firstEntity] || 0) + pts;
+          }
+          state.answerFeedback[riddleId] = {
+            ok: true,
+            text: `Korrekt! Svaret "${expectedAnswer}" er godkendt (${wasAlreadySolved ? "allerede løst" : `+${pts} pt`}).`
+          };
+          addLog(`Gåde ${riddleId} løst.`);
+        } else {
+          state.answerFeedback[riddleId] = { ok: false, text: "Ikke helt – prøv igen eller åbn næste hint." };
+        }
+        render();
+      }
+
+      function nextHint(riddleId, maxHints) {
+        const cur = state.hintLevelMap[riddleId] || 0;
+        if (cur < maxHints) {
+          state.hintLevelMap[riddleId] = cur + 1;
+          addLog(`Hint ${cur + 1}/${maxHints} åbnet på ${riddleId}.`);
+          render();
+        }
+      }
+
+      function toggleLifeline(riddleId) {
+        state.lifelineMap[riddleId] = !state.lifelineMap[riddleId];
+        if (state.lifelineMap[riddleId]) {
+          addLog(`Ekstra redningsline taget i brug på ${riddleId}.`);
+        }
+        render();
+      }
+
+      function triggerMidTwist() {
+        const c = ensureCourse();
+        state.midTwistActive = true;
+        addLog(`${c.story.midTwistHeadline}: ${c.story.midTwistDetail}`);
+        render();
+      }
+
+      function checkAccusation() {
+        const c = ensureCourse();
+        if (!state.accusedSuspect) {
+          state.suspectFeedback = "Vælg en mistænkt først.";
+          render();
+          return;
+        }
+        const correctPerson = state.accusedSuspect === c.guiltySuspect.id;
+        const hasMotive = state.accusedMotive.trim().length >= 4;
+        if (correctPerson && hasMotive) {
+          state.suspectFeedback = `Opklaret! ${c.guiltySuspect.name} matcher beviserne og tidslinjen (${c.guiltySuspect.clue}).`;
+          addLog(`Mordgåde opklaret: ${c.guiltySuspect.name} udpeget.`);
+        } else if (correctPerson && !hasMotive) {
+          state.suspectFeedback = "Rigtig person, men skriv også et kort motiv eller spor, der underbygger mistanken.";
+        } else {
+          state.suspectFeedback = "Ikke helt – sammenlign udsagn og tidslog for hver mistænkt igen.";
+        }
+        render();
+      }
+
+      function resetRoundForNextTeam() {
+        resetRoundStateFields();
+        state.eventLog = [];
+        addLog("Runde nulstillet til næste hold/gruppe.");
+        render();
+      }
+
+      function adjustScore(name, delta) {
+        const cur = Number(state.scores[name] || 0);
+        state.scores[name] = cur + delta;
+        addLog(`Point for ${name}: ${delta >= 0 ? "+" : ""}${delta} (nu ${state.scores[name]}).`);
+        render();
+      }
+
+      function setExactScore(name, val) {
+        const num = Number(val);
+        state.scores[name] = Number.isFinite(num) ? Math.trunc(num) : 0;
+        render();
+      }
+
+      function resetScores() {
+        state.scores = {};
+        addLog("Alle point blev nulstillet.");
+        render();
+      }
+
+      function copySolutionSheet() {
+        const c = ensureCourse();
+        const lines = [
+          `FACIT – ${c.story.title}`,
+          `Spiltype: ${state.gameType} | Tema: ${c.story.themeLabel}`,
+          `Sammensat tegnings-låsekode (${state.lockType}): ${c.combinedLockCode}`,
+          state.gameType === "Mordgåde" ? `Mistænkt med stærkeste spor: ${c.guiltySuspect.name} (${c.guiltySuspect.clue})` : "",
+          "",
+          ...c.items.map((it, i) => `${i + 1}. ${it.title} [${it.area} / ${it.prop}] → Svar: ${it.answer}`)
+        ].filter(Boolean);
+        const text = lines.join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            addLog("Facitlisten blev kopieret til udklipsholder.");
+            render();
+          }).catch(() => {
+            addLog("Kunne ikke kopiere automatisk i denne browser.");
+            render();
+          });
+        }
+      }
+
+      function stopAudio() {
+        if (audioTimer) {
+          clearInterval(audioTimer);
+          audioTimer = null;
+        }
+        audioNodes.forEach(n => {
+          try {
+            if (typeof n.stop === "function") n.stop();
+            if (typeof n.disconnect === "function") n.disconnect();
+          } catch (e) {}
+        });
+        audioNodes = [];
+        state.audioPlaying = false;
+      }
+
+      function startAudio() {
+        stopAudio();
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+
+          if (state.audioType === "drone") {
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const filter = audioCtx.createBiquadFilter();
+            const gain = audioCtx.createGain();
+            osc1.type = "sawtooth";
+            osc2.type = "triangle";
+            osc1.frequency.value = 55;
+            osc2.frequency.value = 82.41;
+            filter.type = "lowpass";
+            filter.frequency.value = 220;
+            gain.gain.value = 0.06;
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc1.start();
+            osc2.start();
+            audioNodes.push(osc1, osc2, filter, gain);
+          } else {
+            const intervalMs = state.audioType === "pulse" ? 550 : 1000;
+            let tick = false;
+            const playClick = () => {
+              if (!audioCtx) return;
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = "sine";
+              const freq = state.audioType === "pulse"
+                ? (tick ? 660 : 520)
+                : (tick ? 880 : 660);
+              osc.frequency.value = freq;
+              const now = audioCtx.currentTime;
+              gain.gain.setValueAtTime(0.001, now);
+              gain.gain.exponentialRampToValueAtTime(0.05, now + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now);
+              osc.stop(now + 0.1);
+              tick = !tick;
+            };
+            playClick();
+            audioTimer = setInterval(playClick, intervalMs);
+          }
+
+          state.audioPlaying = true;
+          addLog(`Rum-lyd startet (${state.audioType}).`);
+        } catch (err) {
+          state.audioPlaying = false;
+          addLog("Lyd kunne ikke startes i denne browser.");
+        }
+      }
+
+      function getPdfScopeLabel(scope) {
+        const map = {
+          both: "Begge samlet",
+          player: "Kun deltager-PDF",
+          cutouts: "Kun klippekort & brikker",
+          gm_cheat: "Kun 1-sides gamemaster-snydeark",
+          gm_manual: "Kun gamemaster-manual",
+          gm_note: "Kun 1-sides gamemaster-seddel",
+          captain_note: "Kun 1-sides holdleder-seddel"
+        };
+        return map[scope] || "Begge samlet";
+      }
+
+      function renderTokenSvg(numStr, idx) {
+        const shapes = ["circle", "rect", "polygon"];
+        const shape = shapes[idx % shapes.length];
+        if (shape === "circle") {
+          return `<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="none" stroke="#111827" stroke-width="3"/><text x="32" y="38" text-anchor="middle" font-size="18" font-weight="bold" fill="#111827">${esc(numStr)}</text></svg>`;
+        }
+        if (shape === "polygon") {
+          return `<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,8 58,52 6,52" fill="none" stroke="#111827" stroke-width="3"/><text x="32" y="45" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">${esc(numStr)}</text></svg>`;
+        }
+        return `<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="10" width="44" height="44" rx="6" fill="none" stroke="#111827" stroke-width="3"/><text x="32" y="38" text-anchor="middle" font-size="18" font-weight="bold" fill="#111827">${esc(numStr)}</text></svg>`;
+      }
+
+      function buildGmNoteHtml(c) {
+        return `
+          <div>
+            <h1>1-sides gamemaster-seddel – ${esc(c.story.title)}</h1>
+            <p><strong>Spiltype:</strong> ${esc(state.gameType)} · <strong>Tema:</strong> ${esc(c.story.themeLabel)} · <strong>Varighed:</strong> ${state.duration} min · <strong>PIN:</strong> ${esc(state.pin)}</p>
+            <h3>Tider &amp; nøgleøjeblikke (skaleret til ${state.duration} min)</h3>
+            <table>
+              <thead><tr><th>Fase</th><th>Gamemasterens handling</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Før start</strong></td><td>Placér ${esc(getExpandedAreas().join(", "))} og rekvisitter (${esc(state.props.join(", "))}). Hold PIN-facit skjult.</td></tr>
+                <tr><td><strong>Start &amp; roller</strong></td><td>Læs optakten op, start evt. rum-lyd, og lad holdet vælge roller.</td></tr>
+                <tr><td><strong>Første halvdel</strong></td><td>Følg tempoet. Giv bløde redningsliner frem for facit ved fastlåsthed.</td></tr>
+                <tr><td><strong>Midtvejs-twist</strong></td><td>Udløs midtvejs-twistet halvvejs og læs ændringen højt (150 pt pr. løst svar).</td></tr>
+                <tr><td><strong>Finale &amp; opsamling</strong></td><td>Lås facit op med PIN, tjek point/udmærkelser og kør 3 opsamlingsspørgsmål.</td></tr>
+              </tbody>
+            </table>
+            <h3>Skift mellem hold (på 2 minutter)</h3>
+            <ol>
+              <li>Stop uret, saml klippekort og brikker ind, og lås facit igen.</li>
+              <li>Klik <strong>Nulstil runde til næste hold</strong> under Gamemaster-guide.</li>
+              <li>Klargør posterne på ny, og tag imod næste hold.</li>
+            </ol>
+            <h3>3 afrundingsspørgsmål</h3>
+            <ul>
+              <li>Hvilken gåde gav det største aha-øjeblik?</li>
+              <li>Hvordan hjalp rollerne holdet undervejs?</li>
+              <li>Hvad gjorde I bedst, da midtvejs-twistet ramte?</li>
+            </ul>
+          </div>
+        `;
+      }
+
+      function buildCaptainNoteHtml(c) {
+        const rolesList = TEAM_ROLES.map(r => {
+          const who = state.roleAssignments[r.id] || "Ikke tildelt";
+          return `<li><strong>${esc(r.title)} (${esc(who)}):</strong> ${esc(r.task)}</li>`;
+        }).join("");
+
+        return `
+          <div>
+            <h1>1-sides holdleder-seddel – ${esc(c.story.title)}</h1>
+            <p><strong>Tema:</strong> ${esc(c.story.themeLabel)} · <strong>Varighed:</strong> ${state.duration} min · <strong>Rute:</strong> ${esc(getExpandedAreas().join(" → "))}</p>
+            <h3>Holdroller &amp; ansvarsområder</h3>
+            <ul>${rolesList}</ul>
+            <h3>Undervejs &amp; ved midtvejs-twist</h3>
+            <p>Hold fokus på samarbejde: lad <em>Sporfinder</em> tjekke rum og brikker, <em>Kodeknækker</em> regne og afkode, <em>Tidsvogter</em> holde øje med tempoet, og <em>Arkivar</em> samle noter og mellemregninger.</p>
+            <p><strong>Midtvejs-twist:</strong> ${esc(c.story.midTwistDetail)}</p>
+            <h3>Fælles afrunding</h3>
+            <p>Del hvem der bar hvilke roller, hvad der gav det største aha-øjeblik, og hvad holdet vil gøre endnu skarpere næste runde.</p>
+          </div>
+        `;
+      }
+
+      function buildPrintDossier() {
+        const c = buildFullCourse();
+        const scope = state.pdfScope;
+        const showPlayer = scope === "both" || scope === "player";
+        const showCutouts = scope === "both" || scope === "cutouts";
+        const showCheat = scope === "gm_cheat";
+        const showGmNote = scope === "gm_note";
+        const showCaptainNote = scope === "captain_note";
+        const showGmManual = scope === "both" || scope === "gm_manual";
+
+        const tokenCount = state.lockType.startsWith("4") ? 4 : 3;
+        const tokenHtml = c.items.slice(0, Math.max(tokenCount, 4)).map((it, idx) => {
+          const digit = (it.answer.match(/\d/) || [String((idx + 1) * 2)])[0];
+          return `
+            <div class="token-card">
+              <div class="token-sub">Brik ${idx + 1}/${Math.max(tokenCount, 4)} · ${esc(it.area)}</div>
+              ${renderTokenSvg(digit, idx)}
+              <div class="token-sub">Rekvisit: <strong>${esc(it.prop)}</strong></div>
+              <div class="cut-hint">✂ Klip langs den stiplede kant</div>
+            </div>
+          `;
+        }).join("");
+
+        const slipsHtml = c.items.map((it, idx) => `
+          <div class="riddle-slip">
+            <div><strong>Klippekort ${String(idx + 1).padStart(2, "0")}/${String(c.items.length).padStart(2, "0")}: ${esc(it.title)}</strong></div>
+            <div style="font-size:0.85rem;margin-top:4px;">Sted: ${esc(it.area)} · Rekvisit: ${esc(it.prop)} · Type: ${esc(it.answerType)}</div>
+            <p style="margin:8px 0;">${esc(it.prompt)}</p>
+            ${it.morseText ? `<div class="morse-strip">Morse: ${esc(it.morseText)}</div>` : ""}
+            <div class="slip-lines">Mellemregning / noter: ________________________________________ · Svar: _____________</div>
+          </div>
+        `).join("");
+
+        const cheatRows = c.items.map((it, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${esc(it.title)}</strong></td>
+            <td>${esc(it.area)}</td>
+            <td>${esc(it.prop)}</td>
+            <td><strong>${esc(it.answer)}</strong></td>
+            <td>${esc(it.hints[0] || "")}</td>
+          </tr>
+        `).join("");
+
+        const gmManualHtml = `
+          <div class="pdf-page-break">
+            <h2>Gamemaster-manual – ${esc(c.story.title)}</h2>
+            <p><strong>Kvittering:</strong> ${esc(state.receiptCode || "IKKE-ANGIVET")} · <strong>Dato/tid:</strong> ${esc(c.generatedAt)} · <strong>Låsekode (udklip):</strong> ${esc(c.combinedLockCode)}</p>
+            <h3>Før-start &amp; nulstillingstjekliste</h3>
+            <ul>
+              <li>☐ Klargør alle valgte områder (${esc(getExpandedAreas().join(", "))}) og frie ganglinjer.</li>
+              <li>☐ Placér rekvisitter (${esc(state.props.join(", "))}) og udklipskort ved de rigtige poster.</li>
+              <li>☐ Test låse og hold PIN-facit skjult for deltagerne indtil afslutning.</li>
+              <li>☐ Mellem hold: Saml løse brikker, luk kuverter/låse og nulstil runde til næste hold.</li>
+            </ul>
+            <h3>Midtvejs-twist &amp; redningslinjer</h3>
+            <p><strong>${esc(c.story.midTwistHeadline)}:</strong> ${esc(c.story.midTwistDetail)}</p>
+            <table>
+              <thead>
+                <tr><th>#</th><th>Gåde</th><th>Sted</th><th>Rekvisit</th><th>Svar</th><th>Hint 1 &amp; redningsline</th></tr>
+              </thead>
+              <tbody>
+                ${c.items.map((it, idx) => `
+                  <tr>
+                    <td>${idx + 1}</td>
+                    <td><strong>${esc(it.title)}</strong></td>
+                    <td>${esc(it.area)}</td>
+                    <td>${esc(it.prop)}</td>
+                    <td><strong>${esc(it.answer)}</strong></td>
+                    <td>Hint: ${esc(it.hints[0] || "")}<br/>Redningsline: ${esc(it.lifelineText || "")}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+            ${c.rotationPlan.length ? `
+              <h3>Rotationsplan (${esc(state.orgType)})</h3>
+              <table>
+                <thead><tr><th>Hold</th><th>Tid pr. post</th><th>Skift</th><th>Rute</th></tr></thead>
+                <tbody>
+                  ${c.rotationPlan.map(r => `
+                    <tr>
+                      <td><strong>${esc(r.teamName)}</strong></td>
+                      <td>${r.perStationMin} min</td>
+                      <td>${r.switchMin} min</td>
+                      <td>${esc(r.sequence.join(" → "))}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            ` : ""}
+          </div>
+        `;
+
+        const playerHtml = `
+          <div>
+            <h1>${esc(c.story.title)}</h1>
+            <p><strong>Udgave:</strong> ${esc(getPdfScopeLabel(scope))} · <strong>Tema:</strong> ${esc(c.story.themeLabel)} · <strong>Varighed:</strong> ${state.duration} min · <strong>Målgruppe:</strong> ${esc(state.age)}</p>
+            <p><strong>Print- &amp; papirguide:</strong> Print ved 100 % skalering uden formindskning. Brug 80 g papir til sider og 160–250 g karton til klippekort og brikker.</p>
+            <p><strong>Holdnavn:</strong> _________________________ · <strong>Roller:</strong> Sporfinder / Kodeknækker / Tidsvogter / Arkivar</p>
+            <h3>Kapitel 1: Optakt</h3>
+            <p>${esc(c.story.opening)}</p>
+            <h3>Kapitel 2: Optrapning</h3>
+            <p>${esc(c.story.escalation)}</p>
+            <h3>Kapitel 3: Vendepunkt &amp; klimaks</h3>
+            <p>${esc(c.story.twist)}</p>
+            <p>${esc(c.story.climax)}</p>
+            <h3>Kapitel 4: Finale</h3>
+            <p>${esc(c.story.finale)}</p>
+            <h3>Kladde- &amp; mellemregningsark</h3>
+            <p>Notér tal, bogstavforskydninger og mønstre herunder:</p>
+            <div style="border:1px solid #475569;padding:12px;min-height:110px;"></div>
+            ${c.items.some(x => x.morseText) ? `
+              <h3>Morsekode-nøgle (A–Å &amp; 0–9)</h3>
+              <p style="font-family:monospace;font-size:0.85rem;">
+                A .- · B -... · C -.-. · D -.. · E . · F ..-. · G --. · H .... · I .. · J .--- · K -.- · L .-.. · M -- · N -. · O --- · P .--. · Q --.- · R .-. · S ... · T - · U ..- · V ...- · W .-- · X -..- · Y -.-- · Z --.. · Æ .-.- · Ø ---. · Å .--.- · 0 ----- · 1 .---- · 2 ..--- · 3 ...-- · 4 ....- · 5 ..... · 6 -.... · 7 --... · 8 ---.. · 9 ----.
+              </p>
+            ` : ""}
+          </div>
+        `;
+
+        const cutoutsHtml = `
+          <div class="pdf-page-break">
+            <h2>Udklipstegninger &amp; klippekort – ${esc(c.story.title)}</h2>
+            <div class="cutout-grid" style="margin-bottom:14px;">${tokenHtml}</div>
+            ${slipsHtml}
+          </div>
+        `;
+
+        const cheatHtml = `
+          <div>
+            <h1>1-sides gamemaster-snydeark – ${esc(c.story.title)}</h1>
+            <p><strong>Spiltype:</strong> ${esc(state.gameType)} · <strong>Tema:</strong> ${esc(c.story.themeLabel)} · <strong>Sammensat kode:</strong> ${esc(c.combinedLockCode)} · <strong>PIN:</strong> ${esc(state.pin)}</p>
+            <table>
+              <thead><tr><th>#</th><th>Gåde</th><th>Sted</th><th>Rekvisit</th><th>Svar</th><th>Første hint</th></tr></thead>
+              <tbody>${cheatRows}</tbody>
+            </table>
+          </div>
+        `;
+
+        const dossierEl = document.getElementById("printDossier");
+        if (showCheat) {
+          dossierEl.innerHTML = cheatHtml;
+        } else if (showGmNote) {
+          dossierEl.innerHTML = buildGmNoteHtml(c);
+        } else if (showCaptainNote) {
+          dossierEl.innerHTML = buildCaptainNoteHtml(c);
+        } else {
+          dossierEl.innerHTML = [
+            showPlayer ? playerHtml : "",
+            showCutouts ? cutoutsHtml : "",
+            showGmManual ? gmManualHtml : ""
+          ].join("");
+        }
+      }
+
+      function printFullPdf(overrideScope) {
+        if (!state.isPaid || state.stage !== "full") return;
+        if (overrideScope) {
+          state.pdfScope = overrideScope;
+        }
+        buildPrintDossier();
+        addLog(`PDF-udskrift åbnet (${getPdfScopeLabel(state.pdfScope)}, ${state.inkSaver ? "Blæksparende" : "Standard"}).`);
+        window.print();
+      }
+
+      function renderPdfScopeOptions(selectedVal) {
+        const opts = [
+          { v: "both", l: "Begge samlet" },
+          { v: "player", l: "Kun deltager-PDF" },
+          { v: "cutouts", l: "Kun klippekort & brikker" },
+          { v: "gm_cheat", l: "Kun 1-sides gamemaster-snydeark" },
+          { v: "gm_manual", l: "Kun gamemaster-manual" },
+          { v: "gm_note", l: "Kun 1-sides gamemaster-seddel" },
+          { v: "captain_note", l: "Kun 1-sides holdleder-seddel" }
+        ];
+        return opts.map(o => `<option value="${o.v}" ${selectedVal === o.v ? "selected" : ""}>${esc(o.l)}</option>`).join("");
+      }
+
+      function renderTopbarAndSound() {
+        const price = getEffectivePrice();
+        const scopeLabel = getPdfScopeLabel(state.pdfScope);
+
+        const quickTypeHtml = Object.keys(GAME_TYPE_PRICES).map(gt => {
+          const active = state.gameType === gt ? "is-active" : "";
+          return `
+            <button type="button" class="qtype-btn ${active}" data-qtype="${esc(gt)}">
+              <span class="qtype-name">${esc(gt)}</span>
+              <span class="qtype-price tabular">${GAME_TYPE_PRICES[gt]} kr.</span>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <header class="topbar">
+            <div class="brand">
+              <h1>Skygge &amp; Spor</h1>
+              <p>${esc(GAME_TYPE_DESCRIPTIONS[state.gameType] || "")}</p>
+            </div>
+            <div class="topbar-right">
+              <span class="badge badge-gold tabular">${state.pricingMode === "bundle3" ? `3-pakke: ${price} kr.` : `Samlet pris: ${price} kr.`}</span>
+              ${state.bundleCreditsRemaining > 0 ? `
+                <span class="badge badge-green tabular">${state.bundleCreditsRemaining} ekstra forløb i pakke</span>
+              ` : ""}
+              <button type="button" class="btn-sky" id="btnToggleTestUser">
+                ${state.isTestUser ? "Afslut test-bruger" : "Test-bruger (lås alt op)"}
+              </button>
+              ${(state.isPaid && state.stage === "full") ? `
+                ${state.bundleCreditsRemaining > 0 ? `
+                  <button type="button" class="btn-green" id="btnTopNextBundle">Start næste forløb (${state.bundleCreditsRemaining} tilbage)</button>
+                ` : ""}
+                <select id="topPdfScopeSel" aria-label="Vælg PDF-udgave">
+                  ${renderPdfScopeOptions(state.pdfScope)}
+                </select>
+                <button type="button" class="btn-ghost" id="btnTopInkSaver">
+                  ${state.inkSaver ? "Blæksparende: Til" : "Standard print"}
+                </button>
+                <button type="button" class="btn-primary" id="btnTopPrintPdf">
+                  Print / Gem (${esc(scopeLabel)})
+                </button>
+              ` : ""}
+              <button type="button" class="btn-ghost" id="btnResetAll">Nulstil alt</button>
+            </div>
+          </header>
+
+          <div class="soundbar">
+            <div>
+              <span class="status-dot ${state.audioPlaying ? "is-live" : ""}"></span>
+              <strong>Rum-lyd &amp; stemning:</strong>
+              <span>${state.audioPlaying ? "Aktiv lyd spiller via højtaler" : "Lyd er slukket"}</span>
+            </div>
+            <div class="soundbar-controls">
+              <select id="audioTypeSel" aria-label="Vælg lydtype">
+                <option value="clock" ${state.audioType === "clock" ? "selected" : ""}>Tik-tak ur</option>
+                <option value="drone" ${state.audioType === "drone" ? "selected" : ""}>Mørk mysterie-drone</option>
+                <option value="pulse" ${state.audioType === "pulse" ? "selected" : ""}>Nedtællings-puls</option>
+              </select>
+              <button type="button" class="btn-green" id="btnToggleAudio">
+                ${state.audioPlaying ? "Stop lyd" : "Start lyd"}
+              </button>
+            </div>
+          </div>
+
+          <nav class="quick-types" aria-label="Hurtigt valg af spiltype">
+            ${quickTypeHtml}
+          </nav>
+        `;
+      }
+
+      function renderSelectStage() {
+        syncAreaOrder();
+        const singlePrice = getSinglePrice();
+        const savings = getBundleSavings();
+
+        const extraAreasHtml = state.showExtraAreas ? `
+          <div class="chip-grid" style="margin-top:8px;">
+            ${EXTRA_AREAS.map(a => renderAreaChoice(a)).join("")}
+          </div>
+        ` : "";
+
+        const extraPropsHtml = state.showExtraProps ? `
+          <div class="chip-grid" style="margin-top:8px;">
+            ${EXTRA_PROPS.map(p => renderPropChoice(p)).join("")}
+          </div>
+        ` : "";
+
+        const orderHtml = state.areaOrder.map((area, idx) => `
+          <div class="order-item">
+            <span><strong>${idx + 1}.</strong> ${esc(area)} ${state.areaCounts[area] > 1 ? `<span class="badge">(${state.areaCounts[area]} stk)</span>` : ""}</span>
+            <div class="order-actions">
+              <button type="button" data-move-area="${esc(area)}" data-dir="-1" ${idx === 0 ? "disabled" : ""} aria-label="Flyt ${esc(area)} op">↑</button>
+              <button type="button" data-move-area="${esc(area)}" data-dir="1" ${idx === state.areaOrder.length - 1 ? "disabled" : ""} aria-label="Flyt ${esc(area)} ned">↓</button>
+            </div>
+          </div>
+        `).join("");
+
+        const participantsHtml = state.participants.map(name => `
+          <span class="tag-pill">
+            <span>${esc(name)}</span>
+            <button type="button" data-remove-part="${esc(name)}" aria-label="Fjern ${esc(name)}">×</button>
+          </span>
+        `).join("");
+
+        const errorsHtml = state.validationErrors.length ? `
+          <div class="alert-box alert-warn">
+            <strong>Manglende valg før preview:</strong>
+            <ul style="margin:6px 0 0;padding-left:18px;">
+              ${state.validationErrors.map(e => `<li>${esc(e)}</li>`).join("")}
+            </ul>
+          </div>
+        ` : "";
+
+        return `
+          ${errorsHtml}
+
+          <section class="card">
+            <div class="card-head">
+              <h2>1. Afvikling &amp; spiltype</h2>
+              <span class="badge badge-gold tabular">Aktiv pris: ${getEffectivePrice()} kr.</span>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="selMode">Afviklingsform</label>
+                <select id="selMode">
+                  <option value="fysisk" ${state.mode === "fysisk" ? "selected" : ""}>100 % Fysisk</option>
+                  <option value="digitalt" ${state.mode === "digitalt" ? "selected" : ""}>Digitalt</option>
+                  <option value="hybrid" ${state.mode === "hybrid" ? "selected" : ""}>Hybrid</option>
+                  <option value="institution" ${state.mode === "institution" ? "selected" : ""}>Skole, institution &amp; arrangementer</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="selGameType">Spiltype</label>
+                <select id="selGameType">
+                  ${Object.keys(GAME_TYPE_PRICES).map(gt => `<option value="${esc(gt)}" ${state.gameType === gt ? "selected" : ""}>${esc(gt)} (${GAME_TYPE_PRICES[gt]} kr.)</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:4px;">
+              <label>Købsform &amp; genkøbspakke</label>
+              <div class="pack-grid">
+                <button type="button" class="pack-card ${state.pricingMode === "single" ? "is-selected" : ""}" id="btnPackSingle">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <strong>Enkelt forløb</strong>
+                    <span class="badge tabular">${singlePrice} kr.</span>
+                  </div>
+                  <span style="font-size:0.84rem;color:var(--muted);">1 komplet forløb inkl. gåder, klippekort, facit og PDF.</span>
+                </button>
+                <button type="button" class="pack-card ${state.pricingMode === "bundle3" ? "is-selected" : ""}" id="btnPackBundle3">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <strong>3-pakke (3 forløb)</strong>
+                    <span class="badge badge-gold tabular">${BUNDLE_3_PRICE} kr.</span>
+                  </div>
+                  <span style="font-size:0.84rem;color:var(--muted);">
+                    ${savings > 0 ? `Spar ${savings} kr. – få 3 forløb til næste fødselsdag, stjerneløb eller klubaften.` : "3 forløb samlet til fast lav pakkepris."}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            ${state.mode === "institution" ? `
+              <div class="grid-3" style="background:var(--surface-2);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--line);margin-top:10px;">
+                <div class="field" style="margin-bottom:0;">
+                  <label for="selOrgType">Type af organisation</label>
+                  <select id="selOrgType">
+                    ${ORG_TYPES.map(o => `<option value="${esc(o)}" ${state.orgType === o ? "selected" : ""}>${esc(o)}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label for="selInstTeams">Antal hold / stationer</label>
+                  <select id="selInstTeams">
+                    ${[2, 3, 4, 6].map(n => `<option value="${n}" ${Number(state.instTeams) === n ? "selected" : ""}>${n} hold / stationer</option>`).join("")}
+                  </select>
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label for="selInstSwitch">Skiftetid mellem stationer</label>
+                  <select id="selInstSwitch">
+                    ${[1, 2, 3, 5].map(m => `<option value="${m}" ${Number(state.instSwitchMin) === m ? "selected" : ""}>${m} min</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top:10px;">
+                <label class="choice-left">
+                  <input type="checkbox" id="chkInstRotation" ${state.instRotation ? "checked" : ""} />
+                  <span>Fælles rotations- &amp; tidsplan (inkluderet)</span>
+                </label>
+              </div>
+            ` : ""}
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>2. Tema, handling &amp; sværhedsgrad</h2>
+              <button type="button" class="btn-ghost" id="btnSelectCycleStory">Ny historie-variant</button>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label for="selTheme">Tema</label>
+                <select id="selTheme">
+                  ${THEMES.map(t => `<option value="${esc(t)}" ${state.theme === t ? "selected" : ""}>${esc(t)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label for="selDuration">Varighed</label>
+                <select id="selDuration">
+                  ${DURATIONS.map(d => `<option value="${d}" ${Number(state.duration) === d ? "selected" : ""}>${d} minutter</option>`).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label for="selAge">Målgruppe / sværhedsgrad</label>
+                <select id="selAge">
+                  ${AGE_GROUPS.map(a => `<option value="${esc(a)}" ${state.age === a ? "selected" : ""}>${esc(a)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            ${state.theme === "Eget tema" ? `
+              <div class="field">
+                <label for="inpCustomTheme">Eget tema</label>
+                <input type="text" id="inpCustomTheme" value="${esc(state.customTheme)}" placeholder="Fx Mystisk togstation eller Skjult observatorium" />
+              </div>
+            ` : ""}
+
+            <div class="field">
+              <label for="selAngle">Handling &amp; vinkel</label>
+              <select id="selAngle">
+                ${ANGLES.map(a => `<option value="${esc(a.id)}" ${state.angle === a.id ? "selected" : ""}>${esc(a.label)}</option>`).join("")}
+              </select>
+            </div>
+
+            ${state.angle === "custom" ? `
+              <div class="field">
+                <label for="txtCustomPlot">Egen handling</label>
+                <textarea id="txtCustomPlot" placeholder="Beskriv kort konflikten, missionen eller det centrale vendepunkt...">${esc(state.customPlot)}</textarea>
+              </div>
+            ` : ""}
+
+            <div class="grid-2">
+              <label class="choice-box ${state.includeBranches ? "is-checked" : ""}">
+                <span class="choice-left">
+                  <input type="checkbox" id="chkIncludeBranches" ${state.includeBranches ? "checked" : ""} />
+                  <span>Forbundne sidespor (+75 pt bonus)</span>
+                </span>
+              </label>
+              <label class="choice-box ${state.includeLog ? "is-checked" : ""}">
+                <span class="choice-left">
+                  <input type="checkbox" id="chkIncludeLog" ${state.includeLog ? "checked" : ""} />
+                  <span>Aktiv begivenhedslog under forløbet</span>
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>3. Områder, rute &amp; rekvisitter</h2>
+              <span class="badge badge-sky tabular">${state.areas.length} områder · ${state.props.length} rekvisitter</span>
+            </div>
+
+            <div class="field">
+              <label>Områder &amp; rum</label>
+              <div class="chip-grid">
+                ${BASE_AREAS.map(a => renderAreaChoice(a)).join("")}
+              </div>
+              <div style="margin-top:8px;">
+                <button type="button" class="btn-ghost" id="btnToggleExtraAreas">
+                  ${state.showExtraAreas ? "Skjul ekstra områder (15)" : "Vis flere områder (15 ekstra)"}
+                </button>
+              </div>
+              ${extraAreasHtml}
+            </div>
+
+            <div class="field">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <label style="margin:0;">Rækkefølge (Start → Finale)</label>
+                <button type="button" class="btn-ghost" id="btnResetAreaOrder" style="min-height:30px;padding:4px 9px;font-size:0.8rem;">Nulstil</button>
+              </div>
+              <div class="order-list">
+                ${orderHtml}
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Rekvisitter</label>
+              <div class="chip-grid">
+                ${BASE_PROPS.map(p => renderPropChoice(p)).join("")}
+              </div>
+              <div style="margin-top:8px;">
+                <button type="button" class="btn-ghost" id="btnToggleExtraProps">
+                  ${state.showExtraProps ? "Skjul ekstra rekvisitter (18)" : "Vis flere rekvisitter (18 ekstra)"}
+                </button>
+              </div>
+              ${extraPropsHtml}
+            </div>
+
+            ${state.gameType !== "Mordgåde" ? `
+              <div class="field" style="margin-bottom:0;">
+                <label for="selLockType">Låsetype</label>
+                <select id="selLockType">
+                  ${LOCK_TYPES.map(l => `<option value="${esc(l)}" ${state.lockType === l ? "selected" : ""}>${esc(l)}</option>`).join("")}
+                </select>
+              </div>
+            ` : ""}
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>4. Deltagere &amp; værts-PIN</h2>
+              <span class="badge tabular">${state.participants.length}/20 deltagere</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="inpParticipant">Tilføj deltager (Enter eller komma)</label>
+                <div style="display:flex;gap:8px;">
+                  <input type="text" id="inpParticipant" value="${esc(state.participantInput)}" placeholder="Skriv navn..." />
+                  <button type="button" id="btnAddParticipant">Tilføj</button>
+                  <button type="button" class="btn-ghost" id="btnFill8Names">Fyld 8 navne</button>
+                </div>
+                <div class="tag-list">${participantsHtml}</div>
+              </div>
+
+              <div class="field">
+                <label for="inpHostPin">Værts-PIN til facit (min. 4 tegn)</label>
+                <input type="password" id="inpHostPin" value="${esc(state.pin)}" placeholder="Fx 1234" />
+                <span style="font-size:0.82rem;color:var(--muted);">Beskytter samlet facit og sammensat tegningskode under spillet.</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h3>Klar til næste trin</h3>
+              <span class="badge badge-gold tabular">${state.pricingMode === "bundle3" ? `3-pakke: ${getEffectivePrice()} kr.` : `Total: ${getEffectivePrice()} kr.`}</span>
+            </div>
+            <p style="margin-top:0;color:var(--muted);">Se først et forhåndsvisnings-overblik over historiens titel, plot, rute, rekvisitter og pris, før du låser forløbet op.</p>
+            <button type="button" class="btn-primary" id="btnGoPreview">Vis preview</button>
+          </section>
+        `;
+      }
+
+      function renderAreaChoice(area) {
+        const checked = state.areas.includes(area);
+        const cnt = state.areaCounts[area] || 1;
+        return `
+          <div class="choice-box ${checked ? "is-checked" : ""}">
+            <label class="choice-left">
+              <input type="checkbox" data-area-chk="${esc(area)}" ${checked ? "checked" : ""} />
+              <span>${esc(area)}</span>
+            </label>
+            <select data-area-cnt="${esc(area)}" aria-label="Antal af ${esc(area)}">
+              <option value="1" ${cnt === 1 ? "selected" : ""}>1 stk</option>
+              <option value="2" ${cnt === 2 ? "selected" : ""}>2 stk</option>
+              <option value="3" ${cnt === 3 ? "selected" : ""}>3 stk</option>
+            </select>
+          </div>
+        `;
+      }
+
+      function renderPropChoice(prop) {
+        const checked = state.props.includes(prop);
+        return `
+          <div class="choice-box ${checked ? "is-checked" : ""}">
+            <label class="choice-left">
+              <input type="checkbox" data-prop-chk="${esc(prop)}" ${checked ? "checked" : ""} />
+              <span>${esc(prop)}</span>
+            </label>
+          </div>
+        `;
+      }
+
+      function renderPreviewStage() {
+        const c = buildFullCourse();
+        fullCourse = c;
+        const price = getEffectivePrice();
+        const isBundle = state.pricingMode === "bundle3";
+        const savings = getBundleSavings();
+
+        return `
+          <section class="card">
+            <div class="card-head">
+              <h2>Forhåndsvisning af forløb</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn-ghost" id="btnBackToSelect">Tilbage til valg</button>
+                <button type="button" class="btn-sky" id="btnPreviewRegenStory">Generér historien igen</button>
+              </div>
+            </div>
+
+            <div class="story-hero">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <span class="badge badge-gold">${esc(state.gameType)}</span>
+                <span class="badge badge-sky">${esc(c.story.themeLabel)}</span>
+                <span class="badge">${state.duration} min</span>
+                <span class="badge">${esc(state.age)}</span>
+              </div>
+              <h3 class="story-title">${esc(c.story.title)}</h3>
+              <p style="margin:6px 0;">${esc(c.story.opening)}</p>
+              <p style="margin:6px 0;color:var(--muted);"><strong>Spændingskurve:</strong> ${esc(c.story.tensionCurve)}</p>
+
+              <div class="story-grid">
+                <div class="story-box">
+                  <strong>Rute (Start → Finale)</strong>
+                  <div style="margin-top:4px;">${esc(getExpandedAreas().join(" → "))}</div>
+                </div>
+                <div class="story-box">
+                  <strong>Rekvisitter &amp; lås</strong>
+                  <div style="margin-top:4px;">${esc(state.props.join(", "))} · ${esc(state.gameType === "Mordgåde" ? "Efterforskning" : state.lockType)}</div>
+                </div>
+                <div class="story-box">
+                  <strong>Deltagere / hold</strong>
+                  <div style="margin-top:4px;">${esc(state.mode === "institution" ? `${state.instTeams} hold (${state.orgType})` : state.participants.join(", "))}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="alert-box">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                <div>
+                  <strong>${isBundle ? `Lås 3-pakke op (3 forløb) – ${price} kr.` : `Lås fuldt forløb op – ${price} kr.`}</strong>
+                  <div style="font-size:0.86rem;color:var(--muted);">
+                    ${isBundle
+                      ? `Du åbner dette forløb nu og får 2 ekstra forløb i pakken til senere${savings > 0 ? ` (spar ${savings} kr. i forhold til 3 enkeltkøb)` : ""}.`
+                      : "Indeholder alle gåder, regenerering, udklipstegninger & kort, gamemaster-guide, PIN-facit og 7 PDF-udgaver."}
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn-sky" id="btnPreviewTestBuy">Gennemfør testkøb</button>
+                  <button type="button" class="btn-primary" id="btnPreviewNormalBuy">
+                    ${isBundle ? `Køb 3-pakke (${price} kr.)` : `Køb fuldt forløb (${price} kr.)`}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="blurred-teaser">
+              <div class="riddle-card">
+                <strong>Eksempel på gåde 1:</strong> Spor i ${esc(getExpandedAreas()[0] || "Stuen")} – indtast svar, åbn gradvise hints og udskriv klippekort.
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderFullStage() {
+        const c = ensureCourse();
+        const totalMain = c.items.filter(x => !x.isBranch).length;
+        const solvedMain = c.items.filter(x => !x.isBranch && state.solvedMap[x.id]).length;
+        const pct = totalMain > 0 ? Math.round((solvedMain / totalMain) * 100) : 0;
+        const markedCount = Object.keys(state.selectedRiddleIds).filter(k => state.selectedRiddleIds[k]).length;
+        const scopeLabel = getPdfScopeLabel(state.pdfScope);
+
+        return `
+          <div class="alert-box alert-ok">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <strong>Fuldt forløb aktivt:</strong> ${esc(c.story.title)}
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                ${state.bundleCreditsRemaining > 0 ? `
+                  <button type="button" class="btn-green" id="btnBannerNextBundle" style="min-height:30px;padding:3px 10px;font-size:0.8rem;">
+                    Start næste forløb (${state.bundleCreditsRemaining} ekstra i 3-pakke)
+                  </button>
+                ` : ""}
+                <span class="badge badge-green">${state.purchaseKind === "test" ? "Testkøb" : "Normal køb"}</span>
+                <span class="badge badge-sky">Kvittering: ${esc(state.receiptCode || "AKTIV")}</span>
+                <span class="badge tabular">${state.gameType} · ${state.duration} min</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn ${state.activeTab === "riddles" ? "is-active" : ""}" data-tab="riddles">Forløb &amp; gåder</button>
+            <button type="button" class="tab-btn ${state.activeTab === "cutouts" ? "is-active" : ""}" data-tab="cutouts">Klip- &amp; klistre-kort</button>
+            <button type="button" class="tab-btn ${state.activeTab === "gm" ? "is-active" : ""}" data-tab="gm">Gamemaster-guide</button>
+            <button type="button" class="tab-btn ${state.activeTab === "scores" ? "is-active" : ""}" data-tab="scores">Point &amp; hold</button>
+          </div>
+
+          <section class="card no-print">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                <label for="stagePdfScopeSel" style="font-size:0.88rem;font-weight:600;">PDF-udgave:</label>
+                <select id="stagePdfScopeSel">
+                  ${renderPdfScopeOptions(state.pdfScope)}
+                </select>
+                <button type="button" class="btn-ghost" id="btnStageInkSaver">
+                  ${state.inkSaver ? "Blæksparende print: Til" : "Blæksparende print: Fra"}
+                </button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="btn-purple" id="btnTriggerMidTwist">
+                  ${state.midTwistActive ? "Midtvejs-twist aktivt ✓" : "Udløs midtvejs-twist"}
+                </button>
+                <button type="button" class="btn-sky" id="btnFullRegenStory">Generér historien igen</button>
+                <button type="button" class="btn-primary" id="btnStagePrintPdf">Print / Gem (${esc(scopeLabel)})</button>
+              </div>
+            </div>
+          </section>
+
+          ${state.midTwistActive ? `
+            <div class="twist-banner">
+              <span class="badge badge-purple">${esc(c.story.midTwistHeadline)}</span>
+              <p style="margin:6px 0 0;">${esc(c.story.midTwistDetail)}</p>
+            </div>
+          ` : ""}
+
+          ${state.activeTab === "riddles" ? renderRiddlesTab(c, solvedMain, totalMain, pct, markedCount) : ""}
+          ${state.activeTab === "cutouts" ? renderCutoutsTab(c) : ""}
+          ${state.activeTab === "gm" ? renderGmTab(c) : ""}
+          ${state.activeTab === "scores" ? renderScoresTab(c) : ""}
+        `;
+      }
+
+      function renderRiddlesTab(c, solvedMain, totalMain, pct, markedCount) {
+        const allIds = c.items.map(x => x.id);
+        const allSelected = allIds.length > 0 && allIds.every(id => !!state.selectedRiddleIds[id]);
+
+        const roleCardsHtml = TEAM_ROLES.map(r => {
+          const assigned = state.roleAssignments[r.id] || "";
+          return `
+            <div class="role-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                <strong>${esc(r.title)}</strong>
+                <select data-role-sel="${esc(r.id)}" aria-label="Tildel rolle ${esc(r.title)}" style="background:var(--bg);border:1px solid var(--line-strong);border-radius:6px;padding:3px 6px;font-size:0.8rem;min-height:28px;">
+                  <option value="">Valgfri</option>
+                  ${state.participants.map(p => `<option value="${esc(p)}" ${assigned === p ? "selected" : ""}>${esc(p)}</option>`).join("")}
+                </select>
+              </div>
+              <div style="color:var(--muted);font-size:0.82rem;">${esc(r.task)}</div>
+            </div>
+          `;
+        }).join("");
+
+        const riddleCardsHtml = c.items.map(it => {
+          const isSolved = !!state.solvedMap[it.id];
+          const isMarked = !!state.selectedRiddleIds[it.id];
+          const hintLv = state.hintLevelMap[it.id] || 0;
+          const lifelineOpen = !!state.lifelineMap[it.id];
+          const fb = state.answerFeedback[it.id];
+          const inpVal = state.answerInputs[it.id] || "";
+          const shownHints = it.hints.slice(0, hintLv);
+
+          return `
+            <article class="riddle-card ${isSolved ? "is-solved" : ""} ${isMarked ? "is-marked" : ""} ${it.isBranch ? "is-branch" : ""}">
+              <div class="riddle-top">
+                <label class="choice-left">
+                  <input type="checkbox" data-sel-riddle="${esc(it.id)}" ${isMarked ? "checked" : ""} />
+                  <strong>${esc(it.title)}</strong>
+                </label>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                  ${isSolved ? `<span class="badge badge-green">Løst ✓</span>` : `<span class="badge">Uløst</span>`}
+                  <button type="button" class="btn-ghost" data-regen-one="${esc(it.id)}" style="min-height:32px;padding:4px 9px;font-size:0.82rem;">Ny gåde</button>
+                </div>
+              </div>
+
+              <div class="riddle-meta">
+                <span class="badge badge-sky">Sted: ${esc(it.area)}</span>
+                <span class="badge badge-gold">Rekvisit: ${esc(it.prop)}</span>
+                <span class="badge">${esc(it.difficultyLabel)}</span>
+                <span class="badge tabular">~${it.estMinutes} min</span>
+                <span class="badge">${esc(it.answerType)}</span>
+              </div>
+
+              <p style="margin:8px 0;">${esc(it.prompt)}</p>
+
+              ${it.morseText ? `<div class="morse-strip">Signal: ${esc(it.morseText)}</div>` : ""}
+              ${it.propTrick ? `<div class="prop-trick-note"><strong>Rekvisit-funktion (${esc(it.prop)}):</strong> ${esc(it.propTrick)}</div>` : ""}
+
+              ${shownHints.length ? `
+                <div class="hint-box">
+                  <strong>Hints (${shownHints.length}/${it.hints.length}):</strong>
+                  <ol style="margin:5px 0 0;padding-left:18px;">
+                    ${shownHints.map(h => `<li>${esc(h)}</li>`).join("")}
+                  </ol>
+                </div>
+              ` : ""}
+
+              ${lifelineOpen ? `
+                <div class="lifeline-box">${esc(it.lifelineText)}</div>
+              ` : ""}
+
+              <div class="answer-row">
+                <input type="text" data-ans-inp="${esc(it.id)}" value="${esc(inpVal)}" placeholder="Skriv svar (${esc(it.answerType)})..." aria-label="Svar på ${esc(it.title)}" />
+                <button type="button" class="btn-green" data-check-ans="${esc(it.id)}" data-expected="${esc(it.answer)}">Tjek svar</button>
+                <button type="button" class="btn-sky" data-next-hint="${esc(it.id)}" data-max-hints="${it.hints.length}" ${hintLv >= it.hints.length ? "disabled" : ""}>
+                  Næste hint (${hintLv}/${it.hints.length})
+                </button>
+                <button type="button" class="btn-ghost" data-lifeline="${esc(it.id)}">
+                  ${lifelineOpen ? "Skjul redningsline" : "Blød redningsline"}
+                </button>
+              </div>
+
+              ${fb ? `
+                <div style="margin-top:8px;font-size:0.86rem;color:${fb.ok ? "var(--green)" : "var(--gold)"};">
+                  ${esc(fb.text)}
+                </div>
+              ` : ""}
+
+              <div class="chain-note">${esc(it.chainNote)}</div>
+            </article>
+          `;
+        }).join("");
+
+        const mysteryCaseHtml = state.gameType === "Mordgåde" ? `
+          <div class="card" style="background:var(--surface-2);">
+            <div class="card-head">
+              <h3>Endelig udpegning i Mordgåden</h3>
+              <span class="badge badge-gold">Bevis &amp; motiv</span>
+            </div>
+            <p style="margin-top:0;color:var(--muted);">Sammenlign de tre mistænktes udsagn med tidsloggen, og peg på den skyldige samt motivet.</p>
+            <table style="margin-bottom:12px;">
+              <thead><tr><th>Mistænkt</th><th>Udsagn</th><th>Spor / modsigelse</th></tr></thead>
+              <tbody>
+                ${c.suspects.map(s => `
+                  <tr>
+                    <td><strong>${esc(s.name)}</strong></td>
+                    <td>${esc(s.statement)}</td>
+                    <td>${esc(s.clue)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+            <div class="grid-2">
+              <div class="field" style="margin-bottom:0;">
+                <label for="selAccused">Udpeg mistænkt</label>
+                <select id="selAccused">
+                  <option value="">Vælg mistænkt...</option>
+                  ${c.suspects.map(s => `<option value="${esc(s.id)}" ${state.accusedSuspect === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="inpAccusedMotive">Motiv eller afgørende spor</label>
+                <input type="text" id="inpAccusedMotive" value="${esc(state.accusedMotive)}" placeholder="Hvad afslører den skyldige?" />
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <button type="button" class="btn-primary" id="btnCheckAccusation">Bekræft opklaring</button>
+            </div>
+            ${state.suspectFeedback ? `<div style="margin-top:8px;font-size:0.88rem;color:var(--gold);">${esc(state.suspectFeedback)}</div>` : ""}
+          </div>
+        ` : "";
+
+        const debriefHtml = `
+          <div class="card" style="background:var(--surface-2);">
+            <div class="card-head">
+              <h3>Fælles afrunding &amp; opsamling</h3>
+              <button type="button" class="btn-ghost" id="btnPrintCaptainNote">Print 1-sides holdleder-seddel</button>
+            </div>
+            <ul style="margin:0;padding-left:18px;font-size:0.9rem;">
+              <li><strong>Hvad gik hurtigst?</strong> Hvilken gåde eller kode gav det største aha-øjeblik?</li>
+              <li><strong>Hvordan arbejdede holdet sammen?</strong> Hvilken rolle eller idé hjalp mest, da det strammede til?</li>
+              <li><strong>Hvad ville I gøre anderledes næste gang?</strong> Hvordan reagerede I på vendepunktet?</li>
+            </ul>
+          </div>
+        `;
+
+        return `
+          <section class="card">
+            <div class="story-hero" style="margin-bottom:12px;">
+              <span class="badge badge-gold">Aktiv fortælling</span>
+              <h2 class="story-title">${esc(c.story.title)}</h2>
+              <p style="margin:6px 0;"><strong>Optakt:</strong> ${esc(c.story.opening)}</p>
+              <p style="margin:6px 0;"><strong>Optrapning:</strong> ${esc(c.story.escalation)}</p>
+              <p style="margin:6px 0;color:#fde68a;"><strong>Vendepunkt:</strong> ${esc(c.story.twist)}</p>
+              <p style="margin:6px 0;"><strong>Klimaks &amp; finale:</strong> ${esc(c.story.climax)} ${esc(c.story.finale)}</p>
+            </div>
+
+            <div class="field">
+              <label>Valgfrie holdroller</label>
+              <div class="role-grid">${roleCardsHtml}</div>
+            </div>
+
+            <div class="progress-wrap">
+              <div style="display:flex;justify-content:space-between;font-size:0.88rem;" class="tabular">
+                <span>Fremdrift i hovedforløb: <strong>${solvedMain} af ${totalMain} løst</strong></span>
+                <span>${pct}%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:${pct}%;"></div>
+              </div>
+            </div>
+
+            <div class="riddle-toolbar">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <button type="button" class="btn-ghost" id="btnToggleSelectAll">
+                  ${allSelected ? "Fravælg alle" : "Markér alle"}
+                </button>
+                <button type="button" class="btn-sky" id="btnRegenSelected" ${markedCount === 0 ? "disabled" : ""}>
+                  Generér nye til valgte (${markedCount})
+                </button>
+              </div>
+              <span class="badge tabular">${c.items.length} gåder i alt</span>
+            </div>
+
+            ${riddleCardsHtml}
+            ${mysteryCaseHtml}
+            ${debriefHtml}
+          </section>
+        `;
+      }
+
+      function renderCutoutsTab(c) {
+        const tokenCount = state.lockType.startsWith("4") ? 4 : 3;
+        const tokens = c.items.slice(0, Math.max(tokenCount, 4)).map((it, idx) => {
+          const digit = (it.answer.match(/\d/) || [String((idx + 1) * 2)])[0];
+          return `
+            <div class="token-card">
+              <div class="token-sub">Tegning ${idx + 1}/${Math.max(tokenCount, 4)} · ${esc(it.area)}</div>
+              ${renderTokenSvg(digit, idx)}
+              <div class="token-sub">Rekvisit: <strong>${esc(it.prop)}</strong></div>
+              <div class="cut-hint">✂ Klip langs den stiplede kant</div>
+            </div>
+          `;
+        }).join("");
+
+        const slips = c.items.map((it, idx) => `
+          <div class="riddle-slip">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>Klippekort ${String(idx + 1).padStart(2, "0")}/${String(c.items.length).padStart(2, "0")}: ${esc(it.title)}</strong>
+              <span class="badge">${esc(it.area)} · ${esc(it.prop)}</span>
+            </div>
+            <p style="margin:8px 0;">${esc(it.prompt)}</p>
+            ${it.morseText ? `<div class="morse-strip">Morse: ${esc(it.morseText)}</div>` : ""}
+            <div class="slip-lines">Noter &amp; mellemregning: ________________________________________ · Svar: _____________</div>
+          </div>
+        `).join("");
+
+        return `
+          <section class="card">
+            <div class="card-head">
+              <h2>Udklipstegninger &amp; brikker (${esc(state.lockType)})</h2>
+              <span class="badge badge-gold">Klip ud til fysisk opsætning</span>
+            </div>
+            <p style="margin-top:0;color:var(--muted);">Brug tegninger og klippekort direkte på bordet eller udskriv med knappen <strong>Print / Gem</strong>.</p>
+            <div class="cutout-grid" style="margin-bottom:18px;">
+              ${tokens}
+            </div>
+            <h3 style="margin-top:0;">Klippekort til deltagerne</h3>
+            ${slips}
+          </section>
+        `;
+      }
+
+      function renderGmTab(c) {
+        const pinSectionHtml = state.pinUnlocked ? `
+          <div class="alert-box alert-ok">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <strong>Facit låst op!</strong> Sammensat tegnings-låsekode (${esc(state.lockType)}): <strong class="tabular">${esc(c.combinedLockCode)}</strong>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn-sky" id="btnCopySolution">Kopiér facit</button>
+                <button type="button" class="btn-ghost" id="btnLockPinAgain">Skjul facit igen</button>
+              </div>
+            </div>
+            <table style="margin-top:10px;">
+              <thead>
+                <tr><th>#</th><th>Gåde</th><th>Sted</th><th>Rekvisit</th><th>Korrekt svar</th></tr>
+              </thead>
+              <tbody>
+                ${c.items.map((it, idx) => `
+                  <tr>
+                    <td class="tabular">${idx + 1}</td>
+                    <td>${esc(it.title)}</td>
+                    <td>${esc(it.area)}</td>
+                    <td>${esc(it.prop)}</td>
+                    <td><strong>${esc(it.answer)}</strong></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : `
+          <div class="alert-box">
+            <strong>Facit &amp; sammensat låsekode er skjult bag værts-PIN</strong>
+            <div class="answer-row">
+              <input type="password" id="inpUnlockPin" value="${esc(state.pinInput)}" placeholder="Indtast værts-PIN..." aria-label="Indtast værts-PIN" />
+              <button type="button" class="btn-primary" id="btnUnlockPin">Lås facit op</button>
+            </div>
+            ${state.pinError ? `<div style="color:var(--danger);margin-top:6px;font-size:0.86rem;">${esc(state.pinError)}</div>` : ""}
+          </div>
+        `;
+
+        const rotationHtml = c.rotationPlan.length ? `
+          <div class="card">
+            <div class="card-head">
+              <h3>Rotations- &amp; tidsplan (${esc(state.orgType)})</h3>
+              <span class="badge badge-purple">${c.rotationPlan.length} hold</span>
+            </div>
+            <table>
+              <thead><tr><th>Hold</th><th>Pr. post</th><th>Skift</th><th>Tidsrute</th></tr></thead>
+              <tbody>
+                ${c.rotationPlan.map(r => `
+                  <tr>
+                    <td><strong>${esc(r.teamName)}</strong></td>
+                    <td class="tabular">${r.perStationMin} min</td>
+                    <td class="tabular">${r.switchMin} min</td>
+                    <td>${esc(r.sequence.join(" → "))}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : "";
+
+        return `
+          <section class="card">
+            <div class="card-head">
+              <h2>Klar til start &amp; gamemaster-oplæsning</h2>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                ${state.bundleCreditsRemaining > 0 ? `
+                  <button type="button" class="btn-green" id="btnGmNextBundle">Start næste forløb (${state.bundleCreditsRemaining} tilbage)</button>
+                ` : ""}
+                <button type="button" class="btn-ghost" id="btnPrintGmNote">Print 1-sides gamemaster-seddel</button>
+                <button type="button" class="btn-sky" id="btnResetRound">Nulstil runde til næste hold</button>
+              </div>
+            </div>
+            <p><strong>60-sekunders introduktion:</strong> ${esc(c.story.briefIntro)}</p>
+            <p style="color:var(--muted);"><strong>Fortæller-note:</strong> ${esc(c.story.narratorNote)}</p>
+            <p style="margin-bottom:0;"><strong>Klar-til-start tjek:</strong> Placér ${esc(state.props.join(", "))} på tværs af ${esc(getExpandedAreas().join(", "))}, hold PIN (${esc(state.pin)}) for dig selv, og udløs midtvejs-twistet halvvejs.</p>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Facit &amp; kodelås</h3></div>
+            ${pinSectionHtml}
+          </section>
+
+          ${rotationHtml}
+
+          <section class="card">
+            <div class="card-head"><h3>Opstillingsplan pr. område</h3></div>
+            <table>
+              <thead><tr><th>Område</th><th>Tilknyttede gåder</th><th>Rekvisitter</th></tr></thead>
+              <tbody>
+                ${getExpandedAreas().map(area => {
+                  const matching = c.items.filter(x => x.area === area);
+                  return `
+                    <tr>
+                      <td><strong>${esc(area)}</strong></td>
+                      <td>${matching.length ? matching.map(m => esc(m.title)).join(", ") : "Supplerende stop på ruten"}</td>
+                      <td>${esc(state.props.join(", "))}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h3>Begivenhedslog</h3>
+              <span class="badge tabular">${state.eventLog.length} hændelser</span>
+            </div>
+            <div class="log-list">
+              ${state.eventLog.length ? state.eventLog.map(ev => `
+                <div class="log-row">
+                  <span>${esc(ev.msg)}</span>
+                  <span class="tabular" style="color:var(--muted);">${esc(ev.time)}</span>
+                </div>
+              `).join("") : `<div style="color:var(--muted);">Ingen loghændelser endnu.</div>`}
+            </div>
+          </section>
+        `;
+      }
+
+      function renderScoresTab(c) {
+        const entities = (state.mode === "institution" && c.rotationPlan.length)
+          ? c.rotationPlan.map(r => r.teamName)
+          : (state.participants.length ? state.participants : ["Hold 1", "Hold 2"]);
+
+        return `
+          <section class="card">
+            <div class="card-head">
+              <h2>Point, hold &amp; udmærkelser</h2>
+              <button type="button" class="btn-ghost" id="btnResetScores">Nulstil point</button>
+            </div>
+            <table>
+              <thead>
+                <tr><th>Hold / deltager</th><th>Point</th><th>Hurtig tildeling</th><th>Udmærkelse</th><th>Præcis værdi</th></tr>
+              </thead>
+              <tbody>
+                ${entities.map(name => {
+                  const pts = Number(state.scores[name] || 0);
+                  const award = state.awardNotes[name] || "";
+                  return `
+                    <tr>
+                      <td><strong>${esc(name)}</strong></td>
+                      <td class="tabular"><strong>${pts} pt</strong></td>
+                      <td>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                          <button type="button" class="btn-green" data-score-adj="${esc(name)}" data-delta="100">+100</button>
+                          <button type="button" class="btn-sky" data-score-adj="${esc(name)}" data-delta="75">+75 bonus</button>
+                          <button type="button" class="btn-ghost" data-score-adj="${esc(name)}" data-delta="-25">-25</button>
+                        </div>
+                      </td>
+                      <td>
+                        <select data-award-sel="${esc(name)}" aria-label="Udmærkelse til ${esc(name)}" style="background:var(--bg);border:1px solid var(--line-strong);border-radius:8px;padding:6px 8px;">
+                          <option value="" ${award === "" ? "selected" : ""}>Ingen særlig</option>
+                          <option value="Bedste holdarbejde" ${award === "Bedste holdarbejde" ? "selected" : ""}>Bedste holdarbejde</option>
+                          <option value="Skarpeste detalje" ${award === "Skarpeste detalje" ? "selected" : ""}>Skarpeste detalje</option>
+                          <option value="Mest kreative løsning" ${award === "Mest kreative løsning" ? "selected" : ""}>Mest kreative løsning</option>
+                        </select>
+                      </td>
+                      <td>
+                        <input type="number" data-score-exact="${esc(name)}" value="${pts}" style="width:95px;background:var(--bg);border:1px solid var(--line-strong);border-radius:8px;padding:6px 8px;" aria-label="Point for ${esc(name)}" />
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </section>
+        `;
+      }
+
+      function render() {
+        document.body.classList.toggle("pdf-ink-saver", !!state.inkSaver);
+        const appEl = document.getElementById("app");
+        let bodyHtml = "";
+
+        if (state.stage === "select") {
+          bodyHtml = renderSelectStage();
+        } else if (state.stage === "preview") {
+          bodyHtml = renderPreviewStage();
+        } else if (state.stage === "full") {
+          bodyHtml = renderFullStage();
+        }
+
+        appEl.innerHTML = renderTopbarAndSound() + bodyHtml;
+        bindEvents();
+      }
+
+      function bindEvents() {
+        const byId = id => document.getElementById(id);
+
+        document.querySelectorAll("[data-qtype]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.gameType = btn.getAttribute("data-qtype");
+            if (state.stage === "preview") state.stage = "select";
+            fullCourse = buildFullCourse();
+            addLog(`Spiltype skiftet til ${state.gameType}.`);
+            render();
+          });
+        });
+
+        if (byId("btnPackSingle")) {
+          byId("btnPackSingle").addEventListener("click", () => {
+            state.pricingMode = "single";
+            render();
+          });
+        }
+
+        if (byId("btnPackBundle3")) {
+          byId("btnPackBundle3").addEventListener("click", () => {
+            state.pricingMode = "bundle3";
+            render();
+          });
+        }
+
+        const bindNextBundle = id => {
+          const el = byId(id);
+          if (el) el.addEventListener("click", startNextBundleCourse);
+        };
+        bindNextBundle("btnTopNextBundle");
+        bindNextBundle("btnBannerNextBundle");
+        bindNextBundle("btnGmNextBundle");
+
+        if (byId("btnToggleTestUser")) {
+          byId("btnToggleTestUser").addEventListener("click", () => {
+            if (!state.isTestUser) {
+              state.isTestUser = true;
+              unlockFullAccess("test");
+            } else {
+              state.isTestUser = false;
+              state.isPaid = false;
+              state.purchaseKind = "";
+              state.receiptCode = "";
+              state.bundleCreditsRemaining = 0;
+              state.stage = "select";
+              addLog("Test-bruger afsluttet.");
+              render();
+            }
+          });
+        }
+
+        if (byId("btnResetAll")) {
+          byId("btnResetAll").addEventListener("click", () => {
+            stopAudio();
+            state.mode = "fysisk";
+            state.gameType = "Escape Room";
+            state.pricingMode = "single";
+            state.bundleCreditsRemaining = 0;
+            state.theme = "Detektiv & Krimi";
+            state.customTheme = "";
+            state.angle = "mystery";
+            state.customPlot = "";
+            state.duration = 60;
+            state.age = "Tweens (10–14 år)";
+            state.areas = ["Stuen", "Køkkenet", "Entréen"];
+            state.areaCounts = {};
+            state.areaOrder = ["Stuen", "Køkkenet", "Entréen"];
+            state.props = ["Nøgler", "Hængelås", "Ur"];
+            state.participants = ["Freja", "Oliver", "Alma", "Noah"];
+            state.roleAssignments = {};
+            state.pin = "1234";
+            state.stage = "select";
+            state.isTestUser = false;
+            state.isPaid = false;
+            state.purchaseKind = "";
+            state.receiptCode = "";
+            state.activeTab = "riddles";
+            state.pdfScope = "both";
+            state.variantOffset = 0;
+            state.lockedTitle = "";
+            state.riddleSaltMap = {};
+            state.selectedRiddleIds = {};
+            state.solvedMap = {};
+            state.hintLevelMap = {};
+            state.lifelineMap = {};
+            state.answerInputs = {};
+            state.answerFeedback = {};
+            state.accusedSuspect = "";
+            state.accusedMotive = "";
+            state.suspectFeedback = "";
+            state.midTwistActive = false;
+            state.pinUnlocked = false;
+            state.pinError = "";
+            state.scores = {};
+            state.awardNotes = {};
+            state.eventLog = [];
+            state.validationErrors = [];
+            fullCourse = buildFullCourse();
+            render();
+          });
+        }
+
+        if (byId("audioTypeSel")) {
+          byId("audioTypeSel").addEventListener("change", e => {
+            state.audioType = e.target.value;
+            if (state.audioPlaying) {
+              startAudio();
+              render();
+            }
+          });
+        }
+
+        if (byId("btnToggleAudio")) {
+          byId("btnToggleAudio").addEventListener("click", () => {
+            if (state.audioPlaying) {
+              stopAudio();
+              addLog("Rum-lyd stoppet.");
+            } else {
+              startAudio();
+            }
+            render();
+          });
+        }
+
+        const syncPdfScope = val => {
+          state.pdfScope = val;
+          render();
+        };
+        if (byId("topPdfScopeSel")) byId("topPdfScopeSel").addEventListener("change", e => syncPdfScope(e.target.value));
+        if (byId("stagePdfScopeSel")) byId("stagePdfScopeSel").addEventListener("change", e => syncPdfScope(e.target.value));
+
+        const toggleInk = () => {
+          state.inkSaver = !state.inkSaver;
+          render();
+        };
+        if (byId("btnTopInkSaver")) byId("btnTopInkSaver").addEventListener("click", toggleInk);
+        if (byId("btnStageInkSaver")) byId("btnStageInkSaver").addEventListener("click", toggleInk);
+
+        if (byId("btnTopPrintPdf")) byId("btnTopPrintPdf").addEventListener("click", () => printFullPdf());
+        if (byId("btnStagePrintPdf")) byId("btnStagePrintPdf").addEventListener("click", () => printFullPdf());
+        if (byId("btnPrintGmNote")) byId("btnPrintGmNote").addEventListener("click", () => printFullPdf("gm_note"));
+        if (byId("btnPrintCaptainNote")) byId("btnPrintCaptainNote").addEventListener("click", () => printFullPdf("captain_note"));
+
+        if (byId("selMode")) {
+          byId("selMode").addEventListener("change", e => {
+            state.mode = e.target.value;
+            render();
+          });
+        }
+        if (byId("selGameType")) {
+          byId("selGameType").addEventListener("change", e => {
+            state.gameType = e.target.value;
+            fullCourse = buildFullCourse();
+            render();
+          });
+        }
+        if (byId("selOrgType")) {
+          byId("selOrgType").addEventListener("change", e => { state.orgType = e.target.value; });
+        }
+        if (byId("selInstTeams")) {
+          byId("selInstTeams").addEventListener("change", e => { state.instTeams = Number(e.target.value); });
+        }
+        if (byId("selInstSwitch")) {
+          byId("selInstSwitch").addEventListener("change", e => { state.instSwitchMin = Number(e.target.value); });
+        }
+        if (byId("chkInstRotation")) {
+          byId("chkInstRotation").addEventListener("change", e => { state.instRotation = e.target.checked; render(); });
+        }
+        if (byId("selTheme")) {
+          byId("selTheme").addEventListener("change", e => {
+            state.theme = e.target.value;
+            fullCourse = buildFullCourse();
+            render();
+          });
+        }
+        if (byId("inpCustomTheme")) {
+          byId("inpCustomTheme").addEventListener("input", e => { state.customTheme = e.target.value; });
+        }
+        if (byId("selDuration")) {
+          byId("selDuration").addEventListener("change", e => {
+            state.duration = Number(e.target.value);
+            fullCourse = buildFullCourse();
+            render();
+          });
+        }
+        if (byId("selAge")) {
+          byId("selAge").addEventListener("change", e => {
+            state.age = e.target.value;
+            fullCourse = buildFullCourse();
+            render();
+          });
+        }
+        if (byId("selAngle")) {
+          byId("selAngle").addEventListener("change", e => {
+            state.angle = e.target.value;
+            fullCourse = buildFullCourse();
+            render();
+          });
+        }
+        if (byId("txtCustomPlot")) {
+          byId("txtCustomPlot").addEventListener("input", e => { state.customPlot = e.target.value; });
+        }
+        if (byId("chkIncludeBranches")) {
+          byId("chkIncludeBranches").addEventListener("change", e => {
+            state.includeBranches = e.target.checked;
+            fullCourse = buildFullCourse();
+            render();
+          });
+        }
+        if (byId("chkIncludeLog")) {
+          byId("chkIncludeLog").addEventListener("change", e => { state.includeLog = e.target.checked; });
+        }
+        if (byId("btnSelectCycleStory")) {
+          byId("btnSelectCycleStory").addEventListener("click", regenerateStoryVariant);
+        }
+
+        document.querySelectorAll("[data-area-chk]").forEach(chk => {
+          chk.addEventListener("change", () => {
+            const area = chk.getAttribute("data-area-chk");
+            if (chk.checked) {
+              if (!state.areas.includes(area)) state.areas.push(area);
+            } else {
+              state.areas = state.areas.filter(x => x !== area);
+            }
+            syncAreaOrder();
+            fullCourse = buildFullCourse();
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-area-cnt]").forEach(sel => {
+          sel.addEventListener("change", () => {
+            state.areaCounts[sel.getAttribute("data-area-cnt")] = Number(sel.value);
+            fullCourse = buildFullCourse();
+            render();
+          });
+        });
+
+        if (byId("btnToggleExtraAreas")) {
+          byId("btnToggleExtraAreas").addEventListener("click", () => {
+            state.showExtraAreas = !state.showExtraAreas;
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-move-area]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const area = btn.getAttribute("data-move-area");
+            const dir = Number(btn.getAttribute("data-dir"));
+            const idx = state.areaOrder.indexOf(area);
+            const targetIdx = idx + dir;
+            if (idx >= 0 && targetIdx >= 0 && targetIdx < state.areaOrder.length) {
+              const copy = [...state.areaOrder];
+              const [item] = copy.splice(idx, 1);
+              copy.splice(targetIdx, 0, item);
+              state.areaOrder = copy;
+              fullCourse = buildFullCourse();
+              render();
+            }
+          });
+        });
+
+        if (byId("btnResetAreaOrder")) {
+          byId("btnResetAreaOrder").addEventListener("click", () => {
+            const set = new Set(state.areas);
+            state.areaOrder = [...BASE_AREAS, ...EXTRA_AREAS].filter(a => set.has(a));
+            fullCourse = buildFullCourse();
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-prop-chk]").forEach(chk => {
+          chk.addEventListener("change", () => {
+            const prop = chk.getAttribute("data-prop-chk");
+            if (chk.checked) {
+              if (!state.props.includes(prop)) state.props.push(prop);
+            } else {
+              state.props = state.props.filter(x => x !== prop);
+            }
+            fullCourse = buildFullCourse();
+            render();
+          });
+        });
+
+        if (byId("btnToggleExtraProps")) {
+          byId("btnToggleExtraProps").addEventListener("click", () => {
+            state.showExtraProps = !state.showExtraProps;
+            render();
+          });
+        }
+
+        if (byId("selLockType")) {
+          byId("selLockType").addEventListener("change", e => {
+            state.lockType = e.target.value;
+            fullCourse = buildFullCourse();
+            render();
+          });
+        }
+
+        const addParticipantFromInput = () => {
+          const raw = state.participantInput || "";
+          const parts = raw.split(",").map(s => s.trim()).filter(Boolean);
+          parts.forEach(name => {
+            if (state.participants.length >= 20) return;
+            const exists = state.participants.some(p => p.toLowerCase() === name.toLowerCase());
+            if (!exists) state.participants.push(name);
+          });
+          state.participantInput = "";
+          render();
+        };
+
+        if (byId("inpParticipant")) {
+          byId("inpParticipant").addEventListener("input", e => { state.participantInput = e.target.value; });
+          byId("inpParticipant").addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === ",") {
+              e.preventDefault();
+              addParticipantFromInput();
+            }
+          });
+        }
+
+        if (byId("btnAddParticipant")) {
+          byId("btnAddParticipant").addEventListener("click", addParticipantFromInput);
+        }
+
+        if (byId("btnFill8Names")) {
+          byId("btnFill8Names").addEventListener("click", () => {
+            state.participants = ["Freja", "Oliver", "Alma", "Noah", "Clara", "Emil", "Ida", "Lucas"];
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-remove-part]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const name = btn.getAttribute("data-remove-part");
+            state.participants = state.participants.filter(p => p !== name);
+            render();
+          });
+        });
+
+        if (byId("inpHostPin")) {
+          byId("inpHostPin").addEventListener("input", e => { state.pin = e.target.value; });
+        }
+
+        if (byId("btnGoPreview")) {
+          byId("btnGoPreview").addEventListener("click", () => {
+            if (validateSetup()) {
+              fullCourse = buildFullCourse();
+              state.stage = "preview";
+            }
+            render();
+          });
+        }
+
+        if (byId("btnBackToSelect")) {
+          byId("btnBackToSelect").addEventListener("click", () => {
+            state.stage = "select";
+            render();
+          });
+        }
+        if (byId("btnPreviewRegenStory")) {
+          byId("btnPreviewRegenStory").addEventListener("click", regenerateStoryVariant);
+        }
+        if (byId("btnPreviewTestBuy")) {
+          byId("btnPreviewTestBuy").addEventListener("click", () => unlockFullAccess("test"));
+        }
+        if (byId("btnPreviewNormalBuy")) {
+          byId("btnPreviewNormalBuy").addEventListener("click", () => unlockFullAccess("normal"));
+        }
+
+        document.querySelectorAll("[data-tab]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.activeTab = btn.getAttribute("data-tab");
+            render();
+          });
+        });
+
+        if (byId("btnTriggerMidTwist")) {
+          byId("btnTriggerMidTwist").addEventListener("click", triggerMidTwist);
+        }
+
+        if (byId("btnFullRegenStory")) {
+          byId("btnFullRegenStory").addEventListener("click", regenerateStoryVariant);
+        }
+
+        document.querySelectorAll("[data-role-sel]").forEach(sel => {
+          sel.addEventListener("change", () => {
+            const roleId = sel.getAttribute("data-role-sel");
+            state.roleAssignments[roleId] = sel.value;
+            if (sel.value) {
+              addLog(`${sel.value} tildelt rollen ${roleId}.`);
+            }
+          });
+        });
+
+        if (byId("btnToggleSelectAll")) {
+          byId("btnToggleSelectAll").addEventListener("click", () => {
+            const c = ensureCourse();
+            const allIds = c.items.map(x => x.id);
+            const allSelected = allIds.every(id => !!state.selectedRiddleIds[id]);
+            allIds.forEach(id => {
+              state.selectedRiddleIds[id] = !allSelected;
+            });
+            render();
+          });
+        }
+
+        if (byId("btnRegenSelected")) {
+          byId("btnRegenSelected").addEventListener("click", regenerateSelectedRiddles);
+        }
+
+        document.querySelectorAll("[data-sel-riddle]").forEach(chk => {
+          chk.addEventListener("change", () => {
+            state.selectedRiddleIds[chk.getAttribute("data-sel-riddle")] = chk.checked;
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-regen-one]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            regenerateSingleRiddle(btn.getAttribute("data-regen-one"));
+          });
+        });
+
+        document.querySelectorAll("[data-ans-inp]").forEach(inp => {
+          const rid = inp.getAttribute("data-ans-inp");
+          inp.addEventListener("input", e => { state.answerInputs[rid] = e.target.value; });
+          inp.addEventListener("keydown", e => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              const checkBtn = document.querySelector(`[data-check-ans="${rid}"]`);
+              if (checkBtn) {
+                checkRiddleAnswer(rid, checkBtn.getAttribute("data-expected"));
+              }
+            }
+          });
+        });
+
+        document.querySelectorAll("[data-check-ans]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            checkRiddleAnswer(btn.getAttribute("data-check-ans"), btn.getAttribute("data-expected"));
+          });
+        });
+
+        document.querySelectorAll("[data-next-hint]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            nextHint(btn.getAttribute("data-next-hint"), Number(btn.getAttribute("data-max-hints")));
+          });
+        });
+
+        document.querySelectorAll("[data-lifeline]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            toggleLifeline(btn.getAttribute("data-lifeline"));
+          });
+        });
+
+        if (byId("selAccused")) {
+          byId("selAccused").addEventListener("change", e => { state.accusedSuspect = e.target.value; });
+        }
+        if (byId("inpAccusedMotive")) {
+          byId("inpAccusedMotive").addEventListener("input", e => { state.accusedMotive = e.target.value; });
+        }
+        if (byId("btnCheckAccusation")) {
+          byId("btnCheckAccusation").addEventListener("click", checkAccusation);
+        }
+
+        if (byId("btnResetRound")) {
+          byId("btnResetRound").addEventListener("click", resetRoundForNextTeam);
+        }
+
+        const attemptPinUnlock = () => {
+          if ((state.pinInput || "").trim() === (state.pin || "").trim()) {
+            state.pinUnlocked = true;
+            state.pinError = "";
+            addLog("Facit låst op med værts-PIN.");
+          } else {
+            state.pinError = "Forkert værts-PIN. Prøv igen.";
+          }
+          render();
+        };
+
+        if (byId("inpUnlockPin")) {
+          byId("inpUnlockPin").addEventListener("input", e => { state.pinInput = e.target.value; });
+          byId("inpUnlockPin").addEventListener("keydown", e => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              attemptPinUnlock();
+            }
+          });
+        }
+        if (byId("btnUnlockPin")) {
+          byId("btnUnlockPin").addEventListener("click", attemptPinUnlock);
+        }
+        if (byId("btnLockPinAgain")) {
+          byId("btnLockPinAgain").addEventListener("click", () => {
+            state.pinUnlocked = false;
+            state.pinInput = "";
+            render();
+          });
+        }
+        if (byId("btnCopySolution")) {
+          byId("btnCopySolution").addEventListener("click", copySolutionSheet);
+        }
+
+        document.querySelectorAll("[data-score-adj]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            adjustScore(btn.getAttribute("data-score-adj"), Number(btn.getAttribute("data-delta")));
+          });
+        });
+
+        document.querySelectorAll("[data-award-sel]").forEach(sel => {
+          sel.addEventListener("change", () => {
+            const name = sel.getAttribute("data-award-sel");
+            state.awardNotes[name] = sel.value;
+            if (sel.value) addLog(`Udmærkelse "${sel.value}" givet til ${name}.`);
+          });
+        });
+
+        document.querySelectorAll("[data-score-exact]").forEach(inp => {
+          inp.addEventListener("change", e => {
+            setExactScore(inp.getAttribute("data-score-exact"), e.target.value);
+          });
+        });
+
+        if (byId("btnResetScores")) {
+          byId("btnResetScores").addEventListener("click", resetScores);
+        }
+      }
+
+      window.addEventListener("afterprint", () => {
+        const dossierEl = document.getElementById("printDossier");
+        if (dossierEl) dossierEl.innerHTML = "";
+      });
+
+      syncAreaOrder();
+      fullCourse = buildFullCourse();
+      render();
+    })();
+  </script>
+</body>
+</html>
