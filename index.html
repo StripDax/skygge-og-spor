@@ -1,0 +1,3435 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skygge &amp; Spor – Spilbygger</title>
+  <style>
+    :root {
+      --bg: #080c13;
+      --surface: #101827;
+      --surface-soft: #172236;
+      --surface-elevated: #1e2d47;
+      --ink: #f5f8fc;
+      --ink-muted: #c5d2e4;
+      --ink-subtle: #97a8c2;
+      --line: #273752;
+      --line-strong: #394f73;
+      --brand: #f0a429;
+      --brand-hover: #f9b848;
+      --brand-soft: rgba(240, 164, 41, 0.15);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --err: #f87171;
+      --err-soft: rgba(248, 113, 113, 0.14);
+      --branch: #38bdf8;
+      --branch-soft: rgba(56, 189, 248, 0.13);
+      --inst: #b794f4;
+      --inst-soft: rgba(183, 148, 244, 0.14);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(240, 164, 41, 0.11), transparent 42%),
+        radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 20px 18px 72px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding: 18px 20px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(23, 34, 54, 0.97), rgba(16, 24, 39, 0.99));
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .topbar-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-block { min-width: 0; }
+
+    .brand-block h1 {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 850;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .brand-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--brand);
+      margin-bottom: 3px;
+    }
+
+    .brand-block p {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .builder-pitch {
+      margin-top: 8px !important;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(240, 164, 41, 0.08);
+      border: 1px solid rgba(240, 164, 41, 0.28);
+      color: var(--ink) !important;
+      font-size: 13px !important;
+    }
+
+    .test-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 12.5px;
+      color: #e0f2fe;
+    }
+
+    .preset-section {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .top-type-desc {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      color: #fde68a;
+      line-height: 1.45;
+    }
+
+    button, select, input[type="text"], input[type="password"], input[type="number"], textarea {
+      font-family: inherit;
+    }
+
+    button {
+      font-size: 13px;
+      font-weight: 650;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      min-height: 38px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+
+    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--brand-hover);
+      outline-offset: 2px;
+    }
+
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-sec {
+      padding: 9px 14px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+    }
+
+    .btn-sec:hover:not(:disabled) {
+      border-color: var(--brand);
+      color: var(--brand-hover);
+      background: var(--surface-elevated);
+    }
+
+    .btn-sec.active {
+      background: var(--brand-soft);
+      color: #fde68a;
+      border: 1.5px solid var(--brand);
+      font-weight: 800;
+      box-shadow: 0 0 0 1px rgba(240, 164, 41, 0.25);
+    }
+
+    .btn-test {
+      padding: 8px 13px;
+      min-height: 36px;
+      font-size: 12.5px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-test:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
+
+    .btn-test.active {
+      background: rgba(52, 211, 153, 0.18);
+      color: #a7f3d0;
+      border-color: rgba(52, 211, 153, 0.55);
+      font-weight: 800;
+    }
+
+    .btn-primary {
+      padding: 11px 18px;
+      background: var(--brand);
+      color: #090d14;
+      border: none;
+      font-weight: 800;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--brand-hover); }
+
+    .btn-pay {
+      padding: 12px 20px;
+      background: var(--ok);
+      color: #06140d;
+      border: none;
+      font-weight: 850;
+      font-size: 14px;
+    }
+
+    .btn-pay:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-sm {
+      padding: 6px 11px;
+      min-height: 34px;
+      font-size: 12.5px;
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      border: 1px solid var(--line-strong);
+    }
+
+    .btn-sm:hover:not(:disabled) {
+      border-color: var(--brand);
+      color: var(--brand-hover);
+    }
+
+    .expand-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 12px;
+      min-height: 36px;
+      font-size: 12.5px;
+      background: var(--surface-soft);
+      color: var(--brand-hover);
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .expand-btn:hover {
+      border-style: solid;
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .sound-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .sound-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .sound-controls select { width: auto; padding: 7px 10px; font-size: 13px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 445px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .card {
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .step-heading {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand);
+      margin: 18px 0 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .step-heading:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .form-field { margin-bottom: 14px; }
+    .form-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .form-row-top label { margin-bottom: 0; }
+
+    .field-hint {
+      margin: 6px 0 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+
+    .price-pill-inline {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+      font-size: 12px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+
+    select, input[type="text"], input[type="password"], input[type="number"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13.5px;
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .mode-pills { display: grid; grid-template-columns: 1fr; gap: 8px; }
+
+    .mode-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .mode-option:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+    .mode-option input { accent-color: var(--brand); margin-top: 3px; width: 16px; height: 16px; flex: 0 0 auto; }
+    .mode-title { font-size: 13.5px; font-weight: 750; color: var(--ink); }
+    .mode-sub { font-size: 12px; color: var(--ink-muted); font-weight: 400; }
+
+    .inst-box, .gm-join-box {
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(183, 148, 244, 0.09);
+      border: 1px solid rgba(183, 148, 244, 0.36);
+      display: grid;
+      gap: 9px;
+    }
+
+    .gm-join-box {
+      background: var(--bg);
+      border-color: var(--line-strong);
+    }
+
+    .area-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .more-group-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--line);
+    }
+
+    .area-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+
+    .area-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-weight: 550;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .area-check input { accent-color: var(--brand); width: 16px; height: 16px; cursor: pointer; }
+    .area-count-sel { width: auto; padding: 4px 8px; font-size: 12px; background: var(--surface-soft); }
+
+    .route-order-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+    }
+
+    .route-order-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 750;
+      color: var(--brand-hover);
+      margin-bottom: 7px;
+    }
+
+    .route-order-list { display: grid; gap: 5px; }
+
+    .route-order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+    }
+
+    .route-btns { display: inline-flex; gap: 4px; }
+
+    .route-move-btn {
+      padding: 2px 8px;
+      min-height: 30px;
+      font-size: 12px;
+      line-height: 1.2;
+      background: var(--bg);
+      color: var(--ink-muted);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+    }
+
+    .two-col-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+    .more-props-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      display: grid;
+      gap: 8px;
+    }
+
+    .opt-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-weight: 550;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .opt-check input { accent-color: var(--brand); width: 16px; height: 16px; cursor: pointer; flex: 0 0 auto; }
+
+    .opt-list { display: grid; gap: 8px; }
+    .opt-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+    .qty-sel { width: auto; padding: 4px 8px; font-size: 12px; }
+    .pill-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--brand-soft);
+      border: 1px solid rgba(240, 164, 41, 0.35);
+      color: #fde68a;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .pill button { background: none; border: none; color: inherit; padding: 0; min-height: auto; font-size: 14px; line-height: 1; }
+
+    .bottom-status-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      font-size: 12.5px;
+    }
+
+    .bottom-status-box.is-ready {
+      background: var(--brand-soft);
+      border-color: rgba(240, 164, 41, 0.45);
+      color: #fde68a;
+    }
+
+    .bottom-status-box.is-paid {
+      background: var(--ok-soft);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+
+    .bottom-status-box ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; color: #fca5a5; }
+    .bottom-status-box .ok-text { color: #fde68a; font-weight: 700; }
+    .bottom-status-box.is-paid .ok-text { color: #a7f3d0; }
+
+    .submit-full { width: 100%; margin-top: 12px; padding: 12px 16px; font-size: 14.5px; }
+    .sub-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12.5px; color: var(--ink-subtle); }
+
+    .preview-card {
+      padding: 22px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--brand);
+    }
+
+    .preview-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      border: 1px solid rgba(240, 164, 41, 0.42);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .mini-chip {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .mini-chip.accent { background: var(--brand-soft); border-color: rgba(240, 164, 41, 0.35); color: #fde68a; }
+    .mini-chip.lock { background: rgba(183, 148, 244, 0.14); border-color: rgba(183, 148, 244, 0.4); color: #ede9fe; }
+
+    .locked-teaser {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px dashed var(--line-strong);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .blurred-sample {
+      filter: blur(5px);
+      user-select: none;
+      opacity: 0.55;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      font-size: 12.5px;
+    }
+
+    .paywall-box {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(145deg, rgba(52, 211, 153, 0.09), rgba(23, 34, 54, 0.96));
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
+    .pay-price {
+      font-size: 24px;
+      font-weight: 850;
+      color: var(--ok);
+      margin: 6px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pay-breakdown {
+      font-size: 12px;
+      color: var(--ink-subtle);
+      margin-bottom: 8px;
+    }
+
+    .pay-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .view-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .pdf-export-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pdf-scope-sel {
+      width: auto;
+      padding: 7px 11px;
+      min-height: 38px;
+      font-size: 12.5px;
+      font-weight: 650;
+      background: var(--surface-soft);
+      border-color: var(--brand);
+      color: #fde68a;
+    }
+
+    .tab-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 8px 14px;
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      border: 1px solid var(--line-strong);
+      font-size: 13px;
+    }
+    .tab-btn.active {
+      background: var(--brand-soft);
+      color: #fde68a;
+      border-color: var(--brand);
+    }
+
+    .tool-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .stats-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .stat-box { background: var(--surface-soft); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 11px 13px; }
+    .stat-label { font-size: 11.5px; color: var(--ink-subtle); font-weight: 650; }
+    .stat-val { font-size: 15.5px; font-weight: 800; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .lead-box {
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(145deg, rgba(23, 34, 54, 0.94), rgba(14, 21, 35, 0.98));
+      border: 1px solid var(--line-strong);
+    }
+
+    .story-banner {
+      background: rgba(240, 164, 41, 0.09);
+      border: 1px solid rgba(240, 164, 41, 0.35);
+      border-left: 4px solid var(--brand);
+      border-radius: var(--radius-sm);
+      padding: 15px 17px;
+      margin-bottom: 16px;
+    }
+
+    .prop-trick-note {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: rgba(183, 148, 244, 0.11);
+      border: 1px solid rgba(183, 148, 244, 0.36);
+      color: #ede9fe;
+      font-size: 12.5px;
+    }
+
+    .chain-note {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      color: #a7f3d0;
+      font-size: 12.5px;
+    }
+
+    .gm-panel {
+      padding: 18px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--line-strong);
+      margin-bottom: 16px;
+    }
+
+    .gm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .gm-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .gm-box ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+
+    .cutout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .cutout-card {
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1.5px dashed var(--line-strong);
+      font-size: 12.5px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .cutout-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cutout-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--brand);
+    }
+
+    .cutout-shear-line {
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      border-top: 1px dashed var(--line-strong);
+      padding-top: 6px;
+      margin-top: 2px;
+    }
+
+    .puzzle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .puzzle-piece {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 2px dashed var(--brand);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .puzzle-num {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--brand-hover);
+      text-align: center;
+      padding: 6px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .soft-tile {
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .task-card {
+      padding: 18px 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--surface-soft);
+      margin-bottom: 14px;
+    }
+
+    .task-card.is-branch {
+      border-color: rgba(56, 189, 248, 0.52);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.07), rgba(23, 34, 54, 0.96));
+    }
+
+    .task-card.is-solved {
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+
+    .task-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 750;
+      color: var(--brand-hover);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .task-prompt {
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      margin: 8px 0 12px;
+      font-size: 14.5px;
+      max-width: 76ch;
+    }
+
+    .suspect-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .suspect-card {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      font-size: 12.5px;
+    }
+
+    .morse-strip {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--brand-soft);
+      border: 1px dashed rgba(240, 164, 41, 0.52);
+      color: #fde68a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      word-break: break-word;
+    }
+
+    .hint-box {
+      margin-bottom: 12px;
+      padding: 10px 13px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 12.5px;
+      color: #e0f2fe;
+    }
+
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .answer-row input { width: 185px; text-align: center; font-weight: 750; }
+    .feedback-ok { color: var(--ok); font-weight: 700; font-size: 13px; }
+    .feedback-err { color: var(--err); font-weight: 700; font-size: 13px; }
+    .feedback-muted { color: var(--ink-subtle); font-size: 13px; }
+
+    .key-box {
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--ok-soft);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--ink);
+      font-size: 13.5px;
+      margin-top: 16px;
+    }
+
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .score-table th, .score-table td {
+      border: 1px solid var(--line-strong);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .score-table th { background: var(--bg); color: var(--brand-hover); }
+    .score-table input { width: 88px; padding: 5px 8px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .print-dossier { display: none; }
+    .hidden { display: none !important; }
+
+    @page {
+      size: A4 portrait;
+      margin: 13mm 12mm;
+    }
+
+    @media print {
+      body:not(.paid-full-access) .page,
+      body:not(.paid-full-access) .print-dossier { display: none !important; }
+      body.paid-full-access .page { display: none !important; }
+      body.paid-full-access .print-dossier {
+        display: block !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0;
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+        font-size: 11.8px;
+        line-height: 1.48;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: break-word;
+        word-break: break-word;
+      }
+      .pdf-page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+      .pdf-keep-together {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .pdf-heading-keep {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar no-print">
+      <div class="topbar-head">
+        <div class="brand-block">
+          <div class="brand-kicker">Spilbygger • Mysterie, Rotation &amp; Gamemaster</div>
+          <h1>Skygge &amp; Spor</h1>
+          <p>Valg først → preview &amp; pris → fuldt forløb, klippekort, gamemaster &amp; PDF</p>
+          <p class="builder-pitch">
+            <strong>Byg dit eget spil:</strong> Sammensæt selv spiltype, tema, handling, rum, rekvisitter og låse – med dynamisk historie, automatisk startspids og komplet PDF til deltagere og gamemaster.
+          </p>
+        </div>
+        <div class="tool-group">
+          <button type="button" class="btn-test" id="testUserBtn" onclick="activateTestUser()">Test-bruger</button>
+          <div class="pdf-export-controls hidden" id="topPdfExportGroup">
+            <select id="topPdfScopeSel" class="pdf-scope-sel" aria-label="Vælg PDF-indhold" onchange="onPdfScopeChange('topPdfScopeSel')">
+              <option value="both" selected>Begge samlet (deltager + gamemaster)</option>
+              <option value="players">Kun deltager-PDF</option>
+              <option value="gm">Kun gamemaster-PDF</option>
+            </select>
+            <button type="button" class="btn-primary" id="dlPdfBtn" onclick="printFullPdf()">Print / Gem (Begge samlet (deltager + gamemaster))</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="test-banner" id="testModeBanner">
+        <div>
+          <strong>Test-bruger:</strong> Klik på <em>Test-bruger</em> for at gennemgå forløbet som en normal bruger – se først <strong>Preview</strong>, og tryk derefter på <strong>Testkøb</strong> for at åbne det fulde forløb som ved normalt køb.
+        </div>
+        <div class="tool-group">
+          <button type="button" class="btn-sm" onclick="activateTestUser()">Aktivér test-bruger</button>
+          <button type="button" class="btn-sm hidden" id="exitTestUserBtn" onclick="resetEverything()">Afslut test-bruger</button>
+        </div>
+      </div>
+
+      <div class="preset-section" aria-label="Hurtigt valg af spiltype">
+        <div class="preset-bar" id="topTypeBar">
+          <button type="button" class="btn-sec active" data-type-btn="Escape Room" onclick="selectTopGameType('Escape Room')">Escape Room • 45 kr.</button>
+          <button type="button" class="btn-sec" data-type-btn="Stjerneløb" onclick="selectTopGameType('Stjerneløb')">Stjerneløb • 35 kr.</button>
+          <button type="button" class="btn-sec" data-type-btn="Gådeløsning ved bordet" onclick="selectTopGameType('Gådeløsning ved bordet')">Bordgåder • 19 kr.</button>
+          <button type="button" class="btn-sec" data-type-btn="Mordgåde" onclick="selectTopGameType('Mordgåde')">Mordgåde • 49 kr.</button>
+          <button type="button" class="btn-sec" data-type-btn="Skattejagt" onclick="selectTopGameType('Skattejagt')">Skattejagt • 25 kr.</button>
+          <button type="button" class="btn-sec" data-type-btn="Koder & Chiffre-jagt" onclick="selectTopGameType('Koder & Chiffre-jagt')">Chiffre-jagt • 30 kr.</button>
+          <button type="button" class="btn-sec" data-type-btn="Sabotage & Nedtælling" onclick="selectTopGameType('Sabotage & Nedtælling')">Nedtælling • 40 kr.</button>
+          <button type="button" class="btn-sec" data-type-btn="Vidne- & Sporjagt" onclick="selectTopGameType('Vidne- & Sporjagt')">Sporjagt • 35 kr.</button>
+        </div>
+        <p class="top-type-desc" id="topGameTypeDesc"></p>
+      </div>
+    </header>
+
+    <section class="sound-bar no-print" aria-label="Stemningslyd">
+      <div>
+        <strong style="font-size:13.5px;">Rum-lyd &amp; stemning</strong>
+        <span style="font-size:12.5px;color:var(--ink-muted);margin-left:8px;" id="soundStatusText">Indbygget lyd-generator: Slukket (kan afspilles over højtaler)</span>
+      </div>
+      <div class="sound-controls">
+        <select id="soundModeSel" onchange="onSoundModeChange()">
+          <option value="off" selected>Lyd fra</option>
+          <option value="tick">Tik-tak ur (syntetisk puls)</option>
+          <option value="drone">Mørk mysterie-drone (dyb klangeffekt)</option>
+          <option value="pulse">Nedtællings-puls (hurtigere spænding)</option>
+        </select>
+        <button type="button" class="btn-sm" id="soundToggleBtn" onclick="toggleSound()">Start lyd</button>
+      </div>
+    </section>
+
+    <div class="layout">
+      <form class="card no-print" id="configForm" onsubmit="handleConfigSubmit(event)">
+        <div class="step-heading">1. Afvikling &amp; spiltype</div>
+
+        <div class="form-field">
+          <label>Afviklingsform</label>
+          <div class="mode-pills">
+            <label class="mode-option">
+              <input type="radio" name="playMode" value="physical" checked onchange="onPlayModeChange()" />
+              <div>
+                <div class="mode-title">100 % Fysisk (ingen mobil eller pc)</div>
+                <div class="mode-sub">Printede klippekort, kuverter, rekvisitter og fysiske låse.</div>
+              </div>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="playMode" value="digital" onchange="onPlayModeChange()" />
+              <div>
+                <div class="mode-title">Digitalt på mobil / tablet / pc</div>
+                <div class="mode-sub">Koder og svar tastes ind på skærmen med løbende fremdrift.</div>
+              </div>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="playMode" value="hybrid" onchange="onPlayModeChange()" />
+              <div>
+                <div class="mode-title">Hybrid (fysiske ting i rummene + kode på skærm)</div>
+                <div class="mode-sub">Find fysiske spor i rummene og tjek svar på skærmen.</div>
+              </div>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="playMode" value="institution" onchange="onPlayModeChange()" />
+              <div>
+                <div class="mode-title">Skole, institution &amp; arrangementer (+15 kr. rotationspakke)</div>
+                <div class="mode-sub">Hold-/stationsrotation, skiftetid, pointskema og PDF-udskrift.</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="inst-box hidden" id="instSubOptions">
+            <label for="instOrgType" style="margin-bottom:0;color:#ede9fe;">Type af skole / institution / arrangement</label>
+            <select id="instOrgType" onchange="onConfigMutated()">
+              <option value="">-- Vælg type --</option>
+              <option value="Folkeskole / klasseforløb">Folkeskole / klasseforløb</option>
+              <option value="Ungdomsklub / SFO / institution">Ungdomsklub / SFO / institution</option>
+              <option value="Event / forening / firma">Event / forening / firma</option>
+            </select>
+
+            <label for="instGroupCount" style="margin-bottom:0;color:#ede9fe;">Antal hold / stationer på samme tid</label>
+            <select id="instGroupCount" onchange="onConfigMutated()">
+              <option value="2">2 hold / stationer</option>
+              <option value="3" selected>3 hold / stationer</option>
+              <option value="4">4 hold / stationer</option>
+              <option value="6">6 hold / stationer</option>
+            </select>
+
+            <label for="instMoveMin" style="margin-bottom:0;color:#ede9fe;">Skiftetid mellem stationer</label>
+            <select id="instMoveMin" onchange="onConfigMutated()">
+              <option value="1">1 min skiftetid</option>
+              <option value="2" selected>2 min skiftetid</option>
+              <option value="3">3 min skiftetid</option>
+              <option value="5">5 min skiftetid</option>
+            </select>
+
+            <label class="opt-check" style="color:#ede9fe;">
+              <input type="checkbox" id="instRotationChk" checked onchange="onConfigMutated()" />
+              <span>Aktivér fælles rotations- &amp; tidsplan for holdene</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="typeSel">Spiltype</label>
+          <select id="typeSel" onchange="onGameTypeChange()">
+            <option value="Escape Room" selected>Escape Room (45 kr.)</option>
+            <option value="Stjerneløb">Stjerneløb (35 kr.)</option>
+            <option value="Gådeløsning ved bordet">Gådeløsning ved bordet (19 kr.)</option>
+            <option value="Mordgåde">Mordgåde (49 kr.)</option>
+            <option value="Skattejagt">Skattejagt (25 kr.)</option>
+            <option value="Koder & Chiffre-jagt">Koder &amp; Chiffre-jagt (30 kr.)</option>
+            <option value="Sabotage & Nedtælling">Sabotage &amp; Nedtælling (40 kr.)</option>
+            <option value="Vidne- & Sporjagt">Vidne- &amp; Sporjagt (35 kr.)</option>
+          </select>
+          <p class="field-hint" id="gameTypeDesc"></p>
+          <div class="price-pill-inline" id="currentPriceBadge">Pris for valgt forløb: 45 kr.</div>
+        </div>
+
+        <div class="step-heading">2. Tema, handling &amp; sværhedsgrad</div>
+
+        <div class="form-field">
+          <label for="themeSel">Tema &amp; historie-univers</label>
+          <select id="themeSel" onchange="onThemeSelectChange()">
+            <option value="Detektiv & Krimi">Detektiv &amp; Krimi</option>
+            <option value="Gys & Spøgelseshus">Gys &amp; Spøgelseshus</option>
+            <option value="Magi & Tidsrejse">Magi &amp; Tidsrejse</option>
+            <option value="Sci-Fi">Sci-Fi</option>
+            <option value="Kold Krig & Spionage">Kold Krig &amp; Spionage</option>
+            <option value="Forbandet Gods">Forbandet Gods</option>
+            <option value="Hjemsøgt Skole / Institution">Hjemsøgt Skole / Institution</option>
+            <option value="Post-Apokalypse & Overlevelse">Post-Apokalypse &amp; Overlevelse</option>
+            <option value="Pirat & Skjult Ø">Pirat &amp; Skjult Ø</option>
+            <option value="Noir & Mørk Efterforskning">Noir &amp; Mørk Efterforskning</option>
+            <option value="Hemmeligt Laboratorium">Hemmeligt Laboratorium</option>
+            <option value="Eget tema">Eget tema...</option>
+          </select>
+          <input id="customThemeInp" type="text" class="hidden" style="margin-top:8px;" placeholder="Skriv eget tema..." oninput="onConfigMutated()" />
+        </div>
+
+        <div class="form-field">
+          <div class="form-row-top">
+            <label for="storyAngleSel">Handling &amp; vinkel</label>
+            <button type="button" class="btn-sm" onclick="cycleStoryVariant()">Ny historievinkel</button>
+          </div>
+          <select id="storyAngleSel" onchange="onStoryAngleChange()">
+            <option value="mystery" selected>Mystisk opklaring (spor &amp; brikker der hænger sammen)</option>
+            <option value="race">Kapløb mod uret (pres &amp; hurtige beslutninger)</option>
+            <option value="secret">Hemmelig mission (skjulte koder &amp; dækhistorie)</option>
+            <option value="custom">Egen handling (skriv selv hvad der er sket)</option>
+          </select>
+          <textarea id="customPlotInp" class="hidden" style="margin-top:8px;" placeholder="Skriv din egen handling/forhistorie, fx hvad der er sket, og hvad holdet skal opnå..." oninput="onConfigMutated()"></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="durationSel">Varighed &amp; sværhedsgrad / målgruppe</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select id="durationSel" onchange="onConfigMutated()">
+              <option value="15">15 min</option>
+              <option value="30" selected>30 min</option>
+              <option value="45">45 min</option>
+              <option value="60">60 min</option>
+              <option value="75">75 min</option>
+              <option value="90">90 min</option>
+              <option value="105">105 min</option>
+              <option value="120">120 min</option>
+            </select>
+            <select id="ageSel" onchange="onConfigMutated()">
+              <option value="Børn (6–9 år)">Børn (6–9 år • Let)</option>
+              <option value="Tweens (10–14 år)">Tweens (10–14 år • Mellem)</option>
+              <option value="Voksne (15+ år)">Voksne (15+ år • Skarp)</option>
+              <option value="Blandet familie" selected>Blandet familie • Balanceret</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <div class="gm-join-box">
+            <label class="opt-check">
+              <input type="checkbox" id="branchingChk" checked onchange="onConfigMutated()" />
+              <span>Medtag ekstra / forbundne spor undervejs (bonuspoint, skjult ledetråd &amp; mistænkt-detalje)</span>
+            </label>
+            <label class="opt-check">
+              <input type="checkbox" id="eventLogChk" checked onchange="onConfigMutated()" />
+              <span>Medtag automatisk handlings- &amp; begivenhedslog i forløbet</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="step-heading">3. Områder, rute &amp; rekvisitter</div>
+
+        <div class="form-field">
+          <label>Områder / stationer &amp; rækkefølge (faste valg med indbygget logik)</label>
+          <div class="area-box">
+            <div class="area-row">
+              <label class="area-check"><input type="checkbox" class="area-chk" data-area="Stuen" checked onchange="onConfigMutated()" /> <span>Stuen / Fællesrummet</span></label>
+              <select class="area-count-sel" data-area-qty="Stuen" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option><option value="3">3 stk</option></select>
+            </div>
+            <div class="area-row">
+              <label class="area-check"><input type="checkbox" class="area-chk" data-area="Køkkenet" checked onchange="onConfigMutated()" /> <span>Køkkenet / Tekøkkenet</span></label>
+              <select class="area-count-sel" data-area-qty="Køkkenet" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option><option value="3">3 stk</option></select>
+            </div>
+            <div class="area-row">
+              <label class="area-check"><input type="checkbox" class="area-chk" data-area="Entréen" onchange="onConfigMutated()" /> <span>Entréen / Indgangen</span></label>
+              <select class="area-count-sel" data-area-qty="Entréen" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option><option value="3">3 stk</option></select>
+            </div>
+            <div class="area-row">
+              <label class="area-check"><input type="checkbox" class="area-chk" data-area="Gangen" onchange="onConfigMutated()" /> <span>Gangen / Hallen</span></label>
+              <select class="area-count-sel" data-area-qty="Gangen" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option><option value="3">3 stk</option></select>
+            </div>
+            <div class="area-row">
+              <label class="area-check"><input type="checkbox" class="area-chk" data-area="Værelset" onchange="onConfigMutated()" /> <span>Værelset / Klasselokalet</span></label>
+              <select class="area-count-sel" data-area-qty="Værelset" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option><option value="3">3 stk</option></select>
+            </div>
+            <div class="area-row">
+              <label class="area-check"><input type="checkbox" class="area-chk" data-area="Haven" onchange="onConfigMutated()" /> <span>Haven / Udearealet</span></label>
+              <select class="area-count-sel" data-area-qty="Haven" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option><option value="3">3 stk</option></select>
+            </div>
+
+            <div id="moreAreasContainer" class="hidden">
+              <div class="more-group-title">Flere indendørs rum</div>
+              <div class="area-row">
+                <label class="area-check"><input type="checkbox" class="area-chk" data-area="Kælderen" onchange="onConfigMutated()" /> <span>Kælderen</span></label>
+                <select class="area-count-sel" data-area-qty="Kælderen" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option></select>
+              </div>
+              <div class="area-row">
+                <label class="area-check"><input type="checkbox" class="area-chk" data-area="Loftet" onchange="onConfigMutated()" /> <span>Loftet / Reposset</span></label>
+                <select class="area-count-sel" data-area-qty="Loftet" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option></select>
+              </div>
+              <div class="area-row">
+                <label class="area-check"><input type="checkbox" class="area-chk" data-area="Biblioteket" onchange="onConfigMutated()" /> <span>Biblioteket / Reolhjørnet</span></label>
+                <select class="area-count-sel" data-area-qty="Biblioteket" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option></select>
+              </div>
+              <div class="area-row">
+                <label class="area-check"><input type="checkbox" class="area-chk" data-area="Kontoret" onchange="onConfigMutated()" /> <span>Kontoret / Studierummet</span></label>
+                <select class="area-count-sel" data-area-qty="Kontoret" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option></select>
+              </div>
+              <div class="area-row">
+                <label class="area-check"><input type="checkbox" class="area-chk" data-area="Badeværelset" onchange="onConfigMutated()" /> <span>Badeværelset / Bryggerset</span></label>
+                <select class="area-count-sel" data-area-qty="Badeværelset" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option></select>
+              </div>
+              <div class="area-row">
+                <label class="area-check"><input type="checkbox" class="area-chk" data-area="Spisestuen" onchange="onConfigMutated()" /> <span>Spisestuen / Mødelokalet</span></label>
+                <select class="area-count-sel" data-area-qty="Spisestuen" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option></select>
+              </div>
+              <div class="area-row">
+                <label class="area-check"><input type="checkbox" class="area-chk" data-area="Depotet" onchange="onConfigMutated()" /> <span>Depotet / Pulterkammeret</span></label>
+                <select class="area-count-sel" data-area-qty="Depotet" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option></select>
+              </div>
+
+              <div class="more-group-title">Flere udendørs steder</div>
+              <div class="area-row">
+                <label class="area-check"><input type="checkbox" class="area-chk" data-area="Terrassen" onchange="onConfigMutated()" /> <span>Terrassen / Altanen</span></label>
+                <select class="area-count-sel" data-area-qty="Terrassen" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option></select>
+              </div>
+              <div class="area-row">
+                <label class="area-check"><input type="checkbox" class="area-chk" data-area="Skuret" onchange="onConfigMutated()" /> <span>Skuret / Garagen / Værkstedet</span></label>
+                <select class="area-count-sel" data-area-qty="Skuret" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option></select>
+              </div>
+              <div class="area-row">
+                <label class="area-check"><input type="checkbox" class="area-chk" data-area="Gårdhaven" onchange="onConfigMutated()" /> <span>Gårdhaven / Indkørslen</span></label>
+                <select class="area-count-sel" data-area-qty="Gårdhaven" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option></select>
+              </div>
+              <div class="area-row">
+                <label class="area-check"><input type="checkbox" class="area-chk" data-area="Skovkanten" onchange="onConfigMutated()" /> <span>Skovkanten / Parkstien</span></label>
+                <select class="area-count-sel" data-area-qty="Skovkanten" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option></select>
+              </div>
+
+              <div class="more-group-title">Skole, klub &amp; event-rum</div>
+              <div class="area-row">
+                <label class="area-check"><input type="checkbox" class="area-chk" data-area="Klasselokalet" onchange="onConfigMutated()" /> <span>Klasselokalet</span></label>
+                <select class="area-count-sel" data-area-qty="Klasselokalet" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option><option value="3">3 stk</option></select>
+              </div>
+              <div class="area-row">
+                <label class="area-check"><input type="checkbox" class="area-chk" data-area="Grupperummet" onchange="onConfigMutated()" /> <span>Grupperummet / Loungen</span></label>
+                <select class="area-count-sel" data-area-qty="Grupperummet" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option><option value="3">3 stk</option></select>
+              </div>
+              <div class="area-row">
+                <label class="area-check"><input type="checkbox" class="area-chk" data-area="Fællessalen" onchange="onConfigMutated()" /> <span>Fællessalen / Hallen / Scenen</span></label>
+                <select class="area-count-sel" data-area-qty="Fællessalen" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option></select>
+              </div>
+              <div class="area-row">
+                <label class="area-check"><input type="checkbox" class="area-chk" data-area="Kantinen" onchange="onConfigMutated()" /> <span>Kantinen / Caféområdet</span></label>
+                <select class="area-count-sel" data-area-qty="Kantinen" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option></select>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="expand-btn" id="toggleMoreAreasBtn" onclick="toggleMoreAreas()">
+            Vis flere områder (15 ekstra rum, ude &amp; event)
+          </button>
+
+          <div class="route-order-box">
+            <div class="route-order-head">
+              <span>Rækkefølge (Start → Finale)</span>
+              <button type="button" class="route-move-btn" onclick="resetAreaOrder()">Nulstil</button>
+            </div>
+            <div class="route-order-list" id="routeOrderList"></div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Rekvisitter &amp; ting med indbygget logik (vælg mindst 1)</label>
+          <div class="two-col-checks">
+            <label class="opt-check"><input type="checkbox" class="prop-item" value="lommelygten" checked onchange="onConfigMutated()" /> Lommelygte</label>
+            <label class="opt-check"><input type="checkbox" class="prop-item" value="kuverterne" checked onchange="onConfigMutated()" /> Kuverter</label>
+            <label class="opt-check"><input type="checkbox" class="prop-item" value="noterne" onchange="onConfigMutated()" /> Noter</label>
+            <label class="opt-check"><input type="checkbox" class="prop-item" value="blyanten &amp; blokken" onchange="onConfigMutated()" /> Blyant &amp; blok</label>
+            <label class="opt-check"><input type="checkbox" class="prop-item" value="stopuret" onchange="onConfigMutated()" /> Stopur / ur</label>
+            <label class="opt-check"><input type="checkbox" class="prop-item" value="æsken" onchange="onConfigMutated()" /> Æske / boks</label>
+            <label class="opt-check"><input type="checkbox" class="prop-item" value="klemmerne" onchange="onConfigMutated()" /> Klemmer</label>
+            <label class="opt-check"><input type="checkbox" class="prop-item" value="snoren" onchange="onConfigMutated()" /> Snor / garn</label>
+          </div>
+
+          <div id="morePropsContainer" class="more-props-box hidden">
+            <div class="more-group-title" style="margin-top:0;padding-top:0;border-top:none;">Optik, lys &amp; skjulte spor</div>
+            <div class="two-col-checks">
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="UV-lygten" onchange="onConfigMutated()" /> UV-lygte (skjult skrift)</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="forstørrelsesglasset" onchange="onConfigMutated()" /> Forstørrelsesglas</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="spejlet" onchange="onConfigMutated()" /> Spejl (spejlvendt)</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="det røde farvefilter" onchange="onConfigMutated()" /> Rødt farvefilter</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="magneten" onchange="onConfigMutated()" /> Magnet</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="kompasset" onchange="onConfigMutated()" /> Kompas</label>
+            </div>
+
+            <div class="more-group-title">Spil, brikker &amp; rekvisitter</div>
+            <div class="two-col-checks">
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="terningerne" onchange="onConfigMutated()" /> Terninger</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="kopperne" onchange="onConfigMutated()" /> Kopper</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="kridthuset" onchange="onConfigMutated()" /> Kridthus</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="spillekortene" onchange="onConfigMutated()" /> Spillekort</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="brikkerne" onchange="onConfigMutated()" /> Brikker / mønter</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="puslespilbrikkerne" onchange="onConfigMutated()" /> Puslespilbrikker</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="kortet" onchange="onConfigMutated()" /> Kort / byggetegning</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="sagsmappe" onchange="onConfigMutated()" /> Mappe / sagsmappe</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="kufferten" onchange="onConfigMutated()" /> Kuffert / taske</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="klistermærkerne" onchange="onConfigMutated()" /> Tape / klistermærker</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="lanternen" onchange="onConfigMutated()" /> LED-lys / lanterne</label>
+              <label class="opt-check"><input type="checkbox" class="prop-item" value="saksen &amp; limstiften" onchange="onConfigMutated()" /> Saks &amp; limstift</label>
+            </div>
+          </div>
+
+          <button type="button" class="expand-btn" id="toggleMorePropsBtn" onclick="toggleMoreProps()">
+            Vis flere rekvisitter (18 ekstra ting inkl. UV-lygte, spejl &amp; magnet)
+          </button>
+        </div>
+
+        <div class="form-field">
+          <label>Låse &amp; kodelåse der indgår (bruges i gåderne)</label>
+          <div class="opt-list">
+            <div class="opt-item">
+              <label class="opt-check"><input type="checkbox" id="cLockCipher" checked onchange="onConfigMutated()" /> Cifferlås (tal-kombination)</label>
+              <select id="qLockCipher" class="qty-sel" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option><option value="3">3 stk</option></select>
+            </div>
+            <div class="opt-item">
+              <label class="opt-check"><input type="checkbox" id="cLockCode" checked onchange="onConfigMutated()" /> Kodelås (kodeord / bogstav-tal)</label>
+              <select id="qLockCode" class="qty-sel" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option><option value="3">3 stk</option></select>
+            </div>
+            <div class="opt-item">
+              <label class="opt-check"><input type="checkbox" id="cLock3" onchange="onConfigMutated()" /> 3-cifret hængelås</label>
+              <select id="qLock3" class="qty-sel" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option><option value="3">3 stk</option></select>
+            </div>
+            <div class="opt-item">
+              <label class="opt-check"><input type="checkbox" id="cLock4" onchange="onConfigMutated()" /> 4-cifret hængelås</label>
+              <select id="qLock4" class="qty-sel" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option><option value="3">3 stk</option></select>
+            </div>
+            <div class="opt-item">
+              <label class="opt-check"><input type="checkbox" id="cLockWord" onchange="onConfigMutated()" /> Ordlås (bogstavhjul)</label>
+              <select id="qLockWord" class="qty-sel" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option></select>
+            </div>
+            <div class="opt-item">
+              <label class="opt-check"><input type="checkbox" id="cLockKey" onchange="onConfigMutated()" /> Gemt nøgle</label>
+              <select id="qLockKey" class="qty-sel" onchange="onConfigMutated()"><option value="1" selected>1 stk</option><option value="2">2 stk</option></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-heading">4. Deltagere &amp; værts-PIN</div>
+
+        <div class="form-field">
+          <div class="form-row-top">
+            <label for="playerEntry">Deltagere / mistænkte (<span id="playerCountLbl">0/20</span>)</label>
+            <button type="button" class="btn-sm" onclick="fillSampleNames()">Fyld 8 navne</button>
+          </div>
+          <div class="pill-wrap" id="playerPills"></div>
+          <input id="playerEntry" type="text" placeholder="Skriv navn + Enter eller komma..." onkeydown="onPlayerKey(event)" />
+        </div>
+
+        <div class="form-field">
+          <label for="pinInp">Værts-PIN (mindst 4 tegn)</label>
+          <input id="pinInp" type="password" maxlength="8" value="1234" oninput="onConfigMutated()" />
+        </div>
+
+        <div class="bottom-status-box" id="bottomStatusBox"></div>
+
+        <button type="submit" class="btn-primary submit-full" id="openPreviewBtn">
+          Vis preview
+        </button>
+
+        <div class="sub-actions">
+          <span id="statusLine">Vælg alle punkter</span>
+          <button type="button" class="btn-sm" onclick="resetEverything()">Nulstil alt</button>
+        </div>
+      </form>
+
+      <main class="card" id="stageCard"></main>
+    </div>
+  </div>
+
+  <div class="print-dossier" id="printDossier"></div>
+
+  <script>
+    const MAX_PLAYERS = 20;
+
+    const GAME_TYPE_PRICES = {
+      "Gådeløsning ved bordet": 19,
+      "Skattejagt": 25,
+      "Koder & Chiffre-jagt": 30,
+      "Stjerneløb": 35,
+      "Vidne- & Sporjagt": 35,
+      "Sabotage & Nedtælling": 40,
+      "Escape Room": 45,
+      "Mordgåde": 49
+    };
+
+    const INSTITUTION_ADDON_DKK = 15;
+
+    const GAME_TYPE_DESCRIPTIONS = {
+      "Escape Room": "Løs en kæde af gåder, hvor hvert svar åbner næste spor frem mod udgangen/finalen.",
+      "Stjerneløb": "Indsaml brikker og koder på tværs af poster, og sæt løsningen sammen uden at få ruten foræret.",
+      "Gådeløsning ved bordet": "Fælles logik-, tal- og ordgåder, der løses omkring ét bord uden rumskift.",
+      "Mordgåde": "Sammenhold vidneudsagn, tidspunkter og modsigelser mellem mistænkte for at udpege den skyldige.",
+      "Skattejagt": "Følg spor og gåder, hvor hver funden løsning peger videre til næste brik frem mod målet.",
+      "Koder & Chiffre-jagt": "Afkod tal-, ord-, forskydnings- og morsekoder for at knække låse og nøgler.",
+      "Sabotage & Nedtælling": "Et intenst kapløb mod uret, hvor koder og spor skal løses, før tiden løber ud.",
+      "Vidne- & Sporjagt": "Undersøg spor og rekvisitter, kobl detaljer sammen, og find frem til den rette løsning."
+    };
+
+    const PROP_MECHANICS = {
+      "UV-lygten": "Skjult UV-skrift: Skriv en ekstra kode/detalje med UV-pen før start; deltagerne finder den ved at lyse med UV-lygten.",
+      "forstørrelsesglasset": "Mikro-detalje: Skjul små cifre eller bogstaver i tæt skrift, som kun aflæses præcist med forstørrelsesglas.",
+      "spejlet": "Spejlvendt spor: Skriv koden eller ordledetråden spejlvendt, så den aflæses gennem spejlet.",
+      "det røde farvefilter": "Farvefilter-trick: Skjul koden i visuel støj, så den træder frem gennem det røde filter.",
+      "magneten": "Skjult metal/seddel: Sæt en lille metalbrik eller kode fast under/bag en overflade, så magneten afslører den.",
+      "kompasset": "Retningsspor: Kobl en ledetråd til et verdenshjørne ud fra kompasset.",
+      "snoren": "Sporlinje: Brug snor/garn til at forbinde punkter eller genstande, så deltagerne selv må følge tråden."
+    };
+
+    const MORSE_MAP = {
+      "A": ".-", "B": "-...", "C": "-.-.", "D": "-..", "E": ".", "F": "..-.",
+      "G": "--.", "H": "....", "I": "..", "J": ".---", "K": "-.-", "L": ".-..",
+      "M": "--", "N": "-.", "O": "---", "P": ".--.", "Q": "--.-", "R": ".-.",
+      "S": "...", "T": "-", "U": "..-", "V": "...-", "W": ".--", "X": "-..-",
+      "Y": "-.--", "Z": "--..", "Æ": ".-.-", "Ø": "---.", "Å": ".--.-",
+      "0": "-----", "1": ".----", "2": "..---", "3": "...--", "4": "....-",
+      "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----."
+    };
+
+    const THEME_LORE = {
+      "Detektiv & Krimi": {
+        variants: [
+          {
+            opening: "En fortrolig sagsmappe er forsvundet midt under en efterforskning, og kun skarpe spor og beregninger kan genskabe beviserne.",
+            escalation: "Halvvejs dukker nye uoverensstemmelser op i sagen – hver løst gåde afslører en ny brik i sagsforløbet.",
+            climax: "Alle spor peger nu mod det afgørende gennembrud, hvor den endelige kode låser sagens kerne op.",
+            finale: "Sagen er opklaret: alle spor, tidspunkter og koder stemmer overens, og sagen kan lukkes."
+          },
+          {
+            opening: "Et uforklarligt indbrud i arkivet har efterladt kodede notater og spredte spor, som holdet må samle og tyde.",
+            escalation: "Undervejs viser et nyt spor, at brikkerne hænger tættere sammen end først antaget.",
+            climax: "Sidste brik er tæt på – ét præcist svar afgør, om hele sammenhængen falder på plads.",
+            finale: "Gerningsforløbet er kortlagt til sidste detalje, og sagen er løst."
+          }
+        ]
+      },
+      "Gys & Spøgelseshus": {
+        variants: [
+          {
+            opening: "Lyset flimrer, og gamle spor på papiret leder holdet gennem en uhyggelig nat, hvor hvert svar bringer jer tættere på udgangen.",
+            escalation: "Skyggerne tager til, og nye koder dukker op – kun ved at løse gåderne kommer holdet videre frem.",
+            climax: "Den sidste sikring står mellem holdet og friheden – én sidste kode skal knækkes.",
+            finale: "Låsen klikker op, og holdet slipper ud af nattens mysterie med alle brikker på plads."
+          }
+        ]
+      },
+      "Magi & Tidsrejse": {
+        variants: [
+          {
+            opening: "Tidsuret er gået i stå, og spredte tegn og tal holder tidslinjen fastlåst, indtil holdet genskaber den rette orden.",
+            escalation: "Tidsstrømmen skifter – hver løst gåde frigiver en ny energibrik mod næste tidspunkt.",
+            climax: "Viserne ryster og er tæt på at falde i hak; den sidste kode genopretter tidslinjen.",
+            finale: "Tiden flyder igen, og den endelige kode har reddet forløbet fra at gå i stå."
+          }
+        ]
+      },
+      "Sci-Fi": {
+        variants: [
+          {
+            opening: "Stationens sikkerhedslåse er gået i lockdown, og holdet skal afkode systemets spor for at genstarte adgangen.",
+            escalation: "Sikkerhedslagene strammes undervejs, og hver afkodet nøgle låser næste del af systemet op.",
+            climax: "Hovedlåsen kræver den afsluttende kode, før nedlukningen fuldendes.",
+            finale: "Alle låse er frigivet, og missionen er gennemført med fuld kontrol."
+          }
+        ]
+      },
+      "Kold Krig & Spionage": {
+        variants: [
+          {
+            opening: "En hemmelig kurermission er sat i gang – holdet skal tyde skjulte beskeder og koder uden at afsløre dækhistorien.",
+            escalation: "Modforanstaltninger skærper situationen undervejs, og hver løst kode bringer jer et skridt tættere på målet.",
+            climax: "Den sidste chifferkode afgør, om hemmeligheden sikres i tide.",
+            finale: "Missionen er fuldført, og de hemmelige oplysninger er i sikkerhed."
+          }
+        ]
+      },
+      "Forbandet Gods": {
+        variants: [
+          {
+            opening: "Bag godsets gamle vægge gemmer der sig låse og spor fra en glemt slægt, som kun kan løses gennem logik og tålmodighed.",
+            escalation: "Godsets hemmeligheder strammer grebet undervejs – hvert fund giver en ny nøgle videre.",
+            climax: "Den sidste lås på godset venter på den afsluttende løsning.",
+            finale: "Godsets sidste lås går op, og slægtens hemmelighed er endelig løst."
+          }
+        ]
+      },
+      "Hjemsøgt Skole / Institution": {
+        variants: [
+          {
+            opening: "Efter fyraften opfører lokalerne sig mystisk – tavler, brikker og koder kalder holdet til at opklare, hvad der foregår.",
+            escalation: "Undervejs dukker flere spor op, som forbinder brikkerne i en større helhed.",
+            climax: "Den sidste gåde skal løses, før mysteriet om bygningen kan forløses.",
+            finale: "Den sidste kode er knækket, og bygningens natlige mysterium er løst."
+          }
+        ]
+      },
+      "Post-Apokalypse & Overlevelse": {
+        variants: [
+          {
+            opening: "Uden fast strøm må holdet samle spredte forsyningsspor og koder for at sikre de vigtigste ressourcer.",
+            escalation: "Undervejs bliver hvert spor afgørende – kun gennem skarpe løsninger åbnes næste brik.",
+            climax: "Sidste sikring står tilbage; den rette kode sikrer holdets mål.",
+            finale: "Depotets sidste kode er åbnet, og holdet har sikret forsyningerne."
+          }
+        ]
+      },
+      "Pirat & Skjult Ø": {
+        variants: [
+          {
+            opening: "Et gammelt kort og hemmelige koder peger mod en skjult skat – holdet må tyde sporene undervejs for at nå frem.",
+            escalation: "Undervejs dukker nye brikker op, som samler trådene mod skattens gemmested.",
+            climax: "Skattekistens sidste lås kræver den afsluttende kode eller løsning.",
+            finale: "Kisten åbner sig, og skatten er fundet!"
+          }
+        ]
+      },
+      "Noir & Mørk Efterforskning": {
+        variants: [
+          {
+            opening: "En kold sag med få spor og skarpe kontraster – holdet må læse mellem linjerne og regne sig frem til sandheden.",
+            escalation: "Sporene bliver tættere undervejs, og hver løsning fjerner endnu et lag af tvivl.",
+            climax: "Den afgørende brik ligger foran jer – ét præcist svar afslører helheden.",
+            finale: "Alle tråde er samlet, og sagen lukkes med den endelige løsning."
+          }
+        ]
+      },
+      "Hemmeligt Laboratorium": {
+        variants: [
+          {
+            opening: "Et hemmeligt forsøg er i gang – holdet skal følge sporene og løse koderne for at fuldføre protokollen.",
+            escalation: "Undervejs skifter forsøgets betingelser, og hver løst gåde åbner næste brik.",
+            climax: "Den sidste sikringskode afgør, om protokollen gennemføres.",
+            finale: "Protokollen er fuldført, og den sidste kode er låst op."
+          }
+        ]
+      }
+    };
+
+    let players = ["Maja", "Lukas", "Noah", "Freja", "Oliver", "Sofie", "Kasper", "Nanna"];
+    let areaOrder = [];
+    let storyVariantOffset = 0;
+    let stage = "select";
+    let activeFullTab = "course";
+    let pdfScope = "both";
+    let isPaid = false;
+    let isTestUser = false;
+    let receiptCode = "";
+    let fullCourse = null;
+    let ansUnlocked = false;
+    let solvedMap = {};
+    let hintLevelMap = {};
+    let teamScores = {};
+    let eventLog = [];
+
+    let audioCtx = null;
+    let soundRunning = false;
+    let soundTimerId = null;
+    let droneOsc1 = null;
+    let droneOsc2 = null;
+    let droneGain = null;
+    let droneFilter = null;
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escJs(s) {
+      return String(s ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/"/g, "&quot;");
+    }
+
+    function normalizeAns(v) {
+      return String(v ?? "")
+        .trim()
+        .toLowerCase()
+        .replace(/^0+(?=\d)/, "")
+        .replace(/[\s-]+/g, "");
+    }
+
+    function toMorse(txt) {
+      return String(txt || "").toUpperCase().split("").map(ch => MORSE_MAP[ch] || "/").join("  ");
+    }
+
+    function getPlayMode() {
+      return document.querySelector('input[name="playMode"]:checked')?.value || "physical";
+    }
+
+    function computePriceDKK(typeName, playMode) {
+      const base = GAME_TYPE_PRICES[typeName] ?? 35;
+      const addon = playMode === "institution" ? INSTITUTION_ADDON_DKK : 0;
+      return { base, addon, total: base + addon };
+    }
+
+    function pdfScopeLabel(scope) {
+      if (scope === "players") return "Kun deltager-PDF";
+      if (scope === "gm") return "Kun gamemaster-PDF";
+      return "Begge samlet (deltager + gamemaster)";
+    }
+
+    function syncPdfScopeUI() {
+      const topSel = document.getElementById("topPdfScopeSel");
+      const stageSel = document.getElementById("stagePdfScopeSel");
+      const dlBtn = document.getElementById("dlPdfBtn");
+      const stageBtn = document.getElementById("stageDlPdfBtn");
+      const label = `Print / Gem (${pdfScopeLabel(pdfScope)})`;
+      if (topSel && topSel.value !== pdfScope) topSel.value = pdfScope;
+      if (stageSel && stageSel.value !== pdfScope) stageSel.value = pdfScope;
+      if (dlBtn) dlBtn.textContent = label;
+      if (stageBtn) stageBtn.textContent = label;
+    }
+
+    function onPdfScopeChange(sourceId) {
+      const el = document.getElementById(sourceId);
+      if (el && ["both", "players", "gm"].includes(el.value)) {
+        pdfScope = el.value;
+      }
+      syncPdfScopeUI();
+    }
+
+    function buildDynamicStory({ type, theme, angle, customPlot, duration, age, pm, areas, props, locks, variantOffset }) {
+      const lorePool = THEME_LORE[theme]?.variants || [
+        {
+          opening: `I "${theme}" begynder et forløb hvor hvert spor og hver løsning fører holdet et skridt videre.`,
+          escalation: `Undervejs i "${theme}" skærpes sporet, og nye brikker forbinder opgaverne.`,
+          climax: `Den afsluttende prøve venter – det sidste svar samler hele forløbet.`,
+          finale: `Alle brikker er løst i "${theme}", og forløbet er fuldført.`
+        }
+      ];
+
+      const vIdx = Math.abs(variantOffset + areas.length + props.length + Math.round(duration / 15)) % lorePool.length;
+      const baseLore = lorePool[vIdx];
+
+      const typeAngleText = {
+        "Mordgåde": "Mistænkte har forklaringer, der skal prøves mod spor og modsigelser.",
+        "Sabotage & Nedtælling": `Nedtællingen kører (${duration} min), og hver forsinkelse koster dyre sekunder.`,
+        "Stjerneløb": "Flere poster og brikker skal samles og sættes sammen uden at afsløre ruten på forhånd.",
+        "Skattejagt": "Hver opklaret ledetråd fører videre mod næste skjulte brik og selve målet.",
+        "Koder & Chiffre-jagt": "Skjulte tal-, bogstav- og morsekoder skal knækkes én for én.",
+        "Gådeløsning ved bordet": "Holdet sidder samlet og løser logik-, tal- og ordgåder i fællesskab.",
+        "Vidne- & Sporjagt": "Spor og rekvisitter skal kobles sammen, så sandheden træder frem.",
+        "Escape Room": "Gåderne danner en kæde, hvor hvert svar åbner næste skridt frem mod udgangen."
+      }[type] || "Gåder og spor skal løses i rækkefølge.";
+
+      const angleOverride = angle === "custom" && customPlot
+        ? customPlot
+        : angle === "race"
+          ? `Vinkel: Kapløb mod uret (${duration} min) – holdet skal arbejde hurtigt og præcist.`
+          : angle === "secret"
+            ? "Vinkel: Hemmelig mission – holdet arbejder diskret og samler brikkerne i stilhed."
+            : "Vinkel: Mystisk opklaring – små spor og brikker hænger sammen i en større helhed.";
+
+      const ageTone = age.startsWith("Børn")
+        ? "Tilpasset yngre deltagere med overskuelige gåder og tydeligt sprog."
+        : age.startsWith("Voksne")
+          ? "Tilpasset voksne med skarpere detaljer og højere præcisionskrav."
+          : age.startsWith("Tweens")
+            ? "Tilpasset tweens med et godt mix af logik, tempo og samarbejde."
+            : "Tilpasset blandet familie, så alle kan bidrage.";
+
+      const modeNote = pm === "institution"
+        ? "Afvikles med hold/stationer, rotation og fælles tidsstyring."
+        : pm === "digital"
+          ? "Afvikles digitalt på skærm med løbende tastning af svar."
+          : pm === "hybrid"
+            ? "Kombinerer fysiske spor og rekvisitter med digital indtastning."
+            : "Afvikles 100 % fysisk på print, rekvisitter og låse.";
+
+      const opening = `${baseLore.opening} ${typeAngleText} ${angleOverride}`;
+      const escalation = `${baseLore.escalation} ${ageTone} ${modeNote}`;
+      const climax = baseLore.climax;
+      const finale = `${baseLore.finale} (${type} • ${theme} • ${duration} min)`;
+
+      const summary = `${opening} ${escalation}`;
+      return { opening, escalation, climax, finale, summary, variantNumber: vIdx + 1 };
+    }
+
+    function buildCutoutPuzzleData(areas, props, duration, seedOffset) {
+      const seed = (areas.join("|").length * 17 + props.join("|").length * 13 + duration + seedOffset * 29) % 899 + 100;
+      const totalNumber = 1000 + seed;
+      const digits = String(totalNumber).split("");
+      const labels = ["Brik 1", "Brik 2", "Brik 3", "Brik 4"];
+      const pieces = digits.map((digit, idx) => ({
+        label: labels[idx],
+        place: areas[idx % areas.length],
+        prop: props[idx % props.length],
+        digit
+      }));
+      return {
+        totalNumber,
+        pieces,
+        playerInstruction: "Klip brikkerne ud langs den stiplede kant og sæt de fundne tal sammen i rækkefølge (Brik 1–4) for at danne den samlede kode.",
+        gmInstruction: `Læg brikkerne ud ved de angivne rekvisitter i områderne. Samlet tal i rækkefølge: ${totalNumber}.`
+      };
+    }
+
+    function syncTestUserUI() {
+      const testBtn = document.getElementById("testUserBtn");
+      const exitBtn = document.getElementById("exitTestUserBtn");
+      const banner = document.getElementById("testModeBanner");
+      if (testBtn) {
+        testBtn.classList.toggle("active", isTestUser);
+        testBtn.textContent = isTestUser ? "Test-bruger aktiv ✓" : "Test-bruger";
+      }
+      if (exitBtn) {
+        exitBtn.classList.toggle("hidden", !isTestUser);
+      }
+      if (banner) {
+        banner.innerHTML = isTestUser
+          ? `<div><strong>Test-bruger aktiv:</strong> Virker som en normal bruger. Gå via <em>Vis preview</em> og tryk på <strong>Testkøb</strong> i previewet for at åbne det fulde forløb.</div>
+             <div class="tool-group"><button type="button" class="btn-sm" onclick="resetEverything()">Afslut test-bruger</button></div>`
+          : `<div><strong>Test-bruger:</strong> Klik på <em>Test-bruger</em> for at gennemgå forløbet som en normal bruger – se først <strong>Preview</strong>, og tryk derefter på <strong>Testkøb</strong> for at åbne det fulde forløb som ved normalt køb.</div>
+             <div class="tool-group"><button type="button" class="btn-sm" onclick="activateTestUser()">Aktivér test-bruger</button></div>`;
+      }
+    }
+
+    function pushEventLog(msg) {
+      const now = new Date();
+      const stamp = now.toLocaleTimeString("da-DK", { hour: "2-digit", minute: "2-digit" });
+      eventLog.unshift(`${stamp} – ${msg}`);
+      eventLog = eventLog.slice(0, 12);
+    }
+
+    function activateTestUser() {
+      if (!players.length) {
+        players = ["Maja", "Lukas", "Noah", "Freja", "Oliver", "Sofie", "Kasper", "Nanna"];
+        renderPlayers();
+      }
+      const pinEl = document.getElementById("pinInp");
+      if (pinEl && (pinEl.value || "").trim().length < 4) {
+        pinEl.value = "1234";
+      }
+      if (!getSelectedAreas().length) {
+        document.querySelector('.area-chk[data-area="Stuen"]').checked = true;
+      }
+      if (!getSelectedProps().length) {
+        document.querySelector('.prop-item[value="lommelygten"]').checked = true;
+      }
+      if (document.getElementById("typeSel")?.value !== "Mordgåde" && !getSelectedLockTypes().length) {
+        document.getElementById("cLockCipher").checked = true;
+      }
+
+      solvedMap = {};
+      hintLevelMap = {};
+      ansUnlocked = false;
+      isTestUser = true;
+      isPaid = false;
+      receiptCode = "";
+      eventLog = [];
+      activeFullTab = "course";
+      stage = "preview";
+      syncGameTypeUI();
+      renderRouteOrderList(getSelectedAreas());
+      renderBottomStatus();
+      renderStage();
+    }
+
+    function toggleMoreAreas() {
+      const box = document.getElementById("moreAreasContainer");
+      const btn = document.getElementById("toggleMoreAreasBtn");
+      if (!box || !btn) return;
+      const isHidden = box.classList.toggle("hidden");
+      btn.textContent = isHidden
+        ? "Vis flere områder (15 ekstra rum, ude & event)"
+        : "Skjul ekstra områder";
+    }
+
+    function toggleMoreProps() {
+      const box = document.getElementById("morePropsContainer");
+      const btn = document.getElementById("toggleMorePropsBtn");
+      if (!box || !btn) return;
+      const isHidden = box.classList.toggle("hidden");
+      btn.textContent = isHidden
+        ? "Vis flere rekvisitter (18 ekstra ting inkl. UV-lygte, spejl & magnet)"
+        : "Skjul ekstra rekvisitter";
+    }
+
+    function syncGameTypeUI() {
+      const type = document.getElementById("typeSel")?.value || "Escape Room";
+      const pm = getPlayMode();
+      const priceInfo = computePriceDKK(type, pm);
+      const descText = GAME_TYPE_DESCRIPTIONS[type] || "Tilpasset mysterie- og gådeforløb.";
+
+      const topDesc = document.getElementById("topGameTypeDesc");
+      const formDesc = document.getElementById("gameTypeDesc");
+      const badge = document.getElementById("currentPriceBadge");
+      if (topDesc) topDesc.innerHTML = `<strong>${esc(type)} (${priceInfo.total} kr.):</strong> ${esc(descText)}`;
+      if (formDesc) formDesc.textContent = descText;
+      if (badge) {
+        badge.textContent = priceInfo.addon > 0
+          ? `Pris for valgt forløb: ${priceInfo.total} kr. (${priceInfo.base} kr. + ${priceInfo.addon} kr. rotationspakke)`
+          : `Pris for valgt forløb: ${priceInfo.total} kr.`;
+      }
+
+      document.querySelectorAll("[data-type-btn]").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-type-btn") === type);
+      });
+      syncTestUserUI();
+    }
+
+    function selectTopGameType(typeName) {
+      const sel = document.getElementById("typeSel");
+      if (sel) sel.value = typeName;
+      solvedMap = {};
+      hintLevelMap = {};
+      ansUnlocked = false;
+      if (stage === "preview") stage = "select";
+      onGameTypeChange();
+    }
+
+    function onGameTypeChange() {
+      syncGameTypeUI();
+      onConfigMutated();
+    }
+
+    function playModeLabel(pm) {
+      if (pm === "physical") return "100 % Fysisk (uden mobil/pc)";
+      if (pm === "digital") return "Digitalt på mobil / tablet / pc";
+      if (pm === "hybrid") return "Hybrid (fysisk + skærm)";
+      return "Skole, institution & arrangementer";
+    }
+
+    function onPlayModeChange() {
+      const pm = getPlayMode();
+      document.getElementById("instSubOptions")?.classList.toggle("hidden", pm !== "institution");
+      onConfigMutated();
+    }
+
+    function onThemeSelectChange() {
+      const isCustom = document.getElementById("themeSel")?.value === "Eget tema";
+      document.getElementById("customThemeInp")?.classList.toggle("hidden", !isCustom);
+      onConfigMutated();
+    }
+
+    function onStoryAngleChange() {
+      const angle = document.getElementById("storyAngleSel")?.value || "mystery";
+      document.getElementById("customPlotInp")?.classList.toggle("hidden", angle !== "custom");
+      onConfigMutated();
+    }
+
+    function cycleStoryVariant() {
+      storyVariantOffset += 1;
+      onConfigMutated();
+    }
+
+    function getSelectedTheme() {
+      const sel = document.getElementById("themeSel")?.value || "Detektiv & Krimi";
+      if (sel === "Eget tema") {
+        return (document.getElementById("customThemeInp")?.value || "").trim();
+      }
+      return sel;
+    }
+
+    function getSelectedAreas() {
+      const raw = [];
+      document.querySelectorAll(".area-chk").forEach(chk => {
+        if (!chk.checked) return;
+        const area = chk.dataset.area;
+        const qty = parseInt(document.querySelector(`[data-area-qty="${area}"]`)?.value || "1", 10) || 1;
+        if (qty > 1) {
+          for (let i = 1; i <= qty; i++) raw.push(`${area} ${i}`);
+        } else {
+          raw.push(area);
+        }
+      });
+
+      const ordered = [];
+      areaOrder.forEach(item => {
+        if (raw.includes(item) && !ordered.includes(item)) ordered.push(item);
+      });
+      raw.forEach(item => {
+        if (!ordered.includes(item)) ordered.push(item);
+      });
+      areaOrder = [...ordered];
+      return ordered;
+    }
+
+    function moveArea(idx, dir) {
+      const current = getSelectedAreas();
+      const target = idx + dir;
+      if (target < 0 || target >= current.length) return;
+      const copy = [...current];
+      const [moved] = copy.splice(idx, 1);
+      copy.splice(target, 0, moved);
+      areaOrder = copy;
+      onConfigMutated();
+    }
+
+    function resetAreaOrder() {
+      areaOrder = [];
+      onConfigMutated();
+    }
+
+    function renderRouteOrderList(places) {
+      const box = document.getElementById("routeOrderList");
+      if (!box) return;
+      if (!places.length) {
+        box.innerHTML = `<div style="font-size:12px;color:var(--ink-subtle);">Vælg mindst ét område ovenfor.</div>`;
+        return;
+      }
+      box.innerHTML = places.map((p, idx) => `
+        <div class="route-order-item">
+          <span><strong>${idx + 1}.</strong> ${esc(p)}</span>
+          <span class="route-btns">
+            <button type="button" class="route-move-btn" onclick="moveArea(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
+            <button type="button" class="route-move-btn" onclick="moveArea(${idx}, 1)" ${idx === places.length - 1 ? "disabled" : ""}>↓</button>
+          </span>
+        </div>
+      `).join("");
+    }
+
+    function getSelectedProps() {
+      return Array.from(document.querySelectorAll(".prop-item:checked")).map(x => x.value);
+    }
+
+    function getSelectedLockTypes() {
+      const types = [];
+      if (document.getElementById("cLockCipher")?.checked) {
+        types.push({ kind: "cipher", label: "Cifferlås", count: parseInt(document.getElementById("qLockCipher").value, 10) || 1 });
+      }
+      if (document.getElementById("cLockCode")?.checked) {
+        types.push({ kind: "code", label: "Kodelås", count: parseInt(document.getElementById("qLockCode").value, 10) || 1 });
+      }
+      if (document.getElementById("cLock3")?.checked) {
+        types.push({ kind: "lock3", label: "3-cifret hængelås", count: parseInt(document.getElementById("qLock3").value, 10) || 1 });
+      }
+      if (document.getElementById("cLock4")?.checked) {
+        types.push({ kind: "lock4", label: "4-cifret hængelås", count: parseInt(document.getElementById("qLock4").value, 10) || 1 });
+      }
+      if (document.getElementById("cLockWord")?.checked) {
+        types.push({ kind: "word", label: "Ordlås", count: parseInt(document.getElementById("qLockWord").value, 10) || 1 });
+      }
+      if (document.getElementById("cLockKey")?.checked) {
+        types.push({ kind: "key", label: "Gemt nøgle", count: parseInt(document.getElementById("qLockKey").value, 10) || 1 });
+      }
+      return types;
+    }
+
+    function getSelectedLocksSummary() {
+      return getSelectedLockTypes().map(l => `${l.count} × ${l.label}`);
+    }
+
+    function validateAllSelections() {
+      const missing = [];
+      const pm = getPlayMode();
+      if (pm === "institution") {
+        const orgType = document.getElementById("instOrgType")?.value || "";
+        const grpCount = parseInt(document.getElementById("instGroupCount")?.value || "0", 10) || 0;
+        if (!orgType) missing.push("Vælg type af skole, institution eller arrangement.");
+        if (grpCount < 2) missing.push("Vælg mindst 2 hold/stationer til skole/institution/event.");
+      }
+
+      const theme = getSelectedTheme();
+      if (!theme) missing.push("Angiv et navn til dit egne tema (eller vælg et foruddefineret tema).");
+
+      const angle = document.getElementById("storyAngleSel")?.value || "mystery";
+      const customPlot = (document.getElementById("customPlotInp")?.value || "").trim();
+      if (angle === "custom" && !customPlot) {
+        missing.push("Skriv en kort egen handling under 'Handling & vinkel' (eller vælg en fast vinkel).");
+      }
+
+      const areas = getSelectedAreas();
+      if (!areas.length) missing.push("Vælg mindst 1 område eller station.");
+
+      const props = getSelectedProps();
+      if (!props.length) missing.push("Vælg mindst 1 rekvisit.");
+
+      const type = document.getElementById("typeSel")?.value || "";
+      if (type !== "Mordgåde" && !getSelectedLockTypes().length) {
+        missing.push("Vælg mindst 1 låse- eller kodelåsetype.");
+      }
+
+      if (players.length < 2 && pm !== "institution") {
+        missing.push("Tilføj mindst 2 deltagere (eller vælg 'Skole, institution & arrangementer').");
+      }
+
+      const pin = (document.getElementById("pinInp")?.value || "").trim();
+      if (pin.length < 4) missing.push("Angiv en værts-PIN på mindst 4 tegn.");
+
+      return { ok: missing.length === 0, missing };
+    }
+
+    function renderBottomStatus() {
+      const box = document.getElementById("bottomStatusBox");
+      const btn = document.getElementById("openPreviewBtn");
+      const status = document.getElementById("statusLine");
+      if (!box || !btn) return;
+
+      const check = validateAllSelections();
+      btn.disabled = !check.ok;
+
+      if (check.ok) {
+        if (isPaid) {
+          box.className = "bottom-status-box is-paid";
+          box.innerHTML = `<span class="ok-text">${isTestUser ? "Testkøb gennemført • Fuldt forløb åbnet" : "Fuldt forløb er åbnet"} (${esc(receiptCode)}).</span>`;
+          if (status) status.textContent = isTestUser ? "Test-bruger • Fuldt forløb åbnet" : "Betalt • Fuldt forløb åbnet";
+        } else {
+          box.className = "bottom-status-box is-ready";
+          box.innerHTML = `<span class="ok-text">Alle valg er udfyldt. Klik Vis preview for at se overblik og pris${isTestUser ? " / testkøb" : ""}.</span>`;
+          if (status) status.textContent = isTestUser ? "Test-bruger • Klar til preview" : "Klar til preview";
+        }
+      } else {
+        box.className = "bottom-status-box";
+        box.innerHTML = `
+          <strong>Manglende valg før preview vises:</strong>
+          <ul>${check.missing.map(m => `<li>${esc(m)}</li>`).join("")}</ul>
+        `;
+        if (status) status.textContent = `Mangler ${check.missing.length} valg`;
+      }
+    }
+
+    function syncDownloadButtons() {
+      const unlocked = isPaid && stage === "full" && !!fullCourse;
+      document.getElementById("topPdfExportGroup")?.classList.toggle("hidden", !unlocked);
+      document.body.classList.toggle("paid-full-access", unlocked);
+      syncPdfScopeUI();
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function stopSound() {
+      soundRunning = false;
+      if (soundTimerId) { clearInterval(soundTimerId); soundTimerId = null; }
+      try {
+        if (droneOsc1) { droneOsc1.stop(); droneOsc1.disconnect(); droneOsc1 = null; }
+        if (droneOsc2) { droneOsc2.stop(); droneOsc2.disconnect(); droneOsc2 = null; }
+        if (droneFilter) { droneFilter.disconnect(); droneFilter = null; }
+        if (droneGain) { droneGain.disconnect(); droneGain = null; }
+      } catch (_) {}
+      syncSoundUI();
+    }
+
+    function playTickPulse(freq, durSec) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.075, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + durSec + 0.01);
+    }
+
+    function startDrone() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      droneGain = ctx.createGain();
+      droneGain.gain.setValueAtTime(0.001, now);
+      droneGain.gain.linearRampToValueAtTime(0.045, now + 1.0);
+      droneFilter = ctx.createBiquadFilter();
+      droneFilter.type = "lowpass";
+      droneFilter.frequency.setValueAtTime(220, now);
+      droneOsc1 = ctx.createOscillator();
+      droneOsc1.type = "sawtooth";
+      droneOsc1.frequency.setValueAtTime(55, now);
+      droneOsc2 = ctx.createOscillator();
+      droneOsc2.type = "sine";
+      droneOsc2.frequency.setValueAtTime(82.41, now);
+      droneOsc1.connect(droneFilter);
+      droneOsc2.connect(droneFilter);
+      droneFilter.connect(droneGain);
+      droneGain.connect(ctx.destination);
+      droneOsc1.start(now);
+      droneOsc2.start(now);
+    }
+
+    function startSelectedSound() {
+      stopSound();
+      const mode = document.getElementById("soundModeSel")?.value || "off";
+      if (mode === "off") return;
+      ensureAudioContext();
+      soundRunning = true;
+      if (mode === "tick") {
+        let tock = false;
+        playTickPulse(880, 0.065);
+        soundTimerId = setInterval(() => { tock = !tock; playTickPulse(tock ? 660 : 880, 0.065); }, 1000);
+      } else if (mode === "pulse") {
+        let step = 0;
+        playTickPulse(1046, 0.05);
+        soundTimerId = setInterval(() => { step++; playTickPulse(step % 2 === 0 ? 1046 : 784, 0.05); }, 550);
+      } else if (mode === "drone") {
+        startDrone();
+      }
+      syncSoundUI();
+    }
+
+    function toggleSound() {
+      const sel = document.getElementById("soundModeSel");
+      if (soundRunning) stopSound();
+      else {
+        if (sel && sel.value === "off") sel.value = "tick";
+        startSelectedSound();
+      }
+    }
+
+    function onSoundModeChange() {
+      const mode = document.getElementById("soundModeSel")?.value || "off";
+      if (mode === "off") stopSound();
+      else if (soundRunning) startSelectedSound();
+      else syncSoundUI();
+    }
+
+    function syncSoundUI() {
+      const mode = document.getElementById("soundModeSel")?.value || "off";
+      const btn = document.getElementById("soundToggleBtn");
+      const status = document.getElementById("soundStatusText");
+      if (btn) btn.textContent = soundRunning ? "Stop lyd" : "Start lyd";
+      const labels = {
+        tick: "Tik-tak ur",
+        drone: "Mørk mysterie-drone",
+        pulse: "Nedtællings-puls"
+      };
+      if (status) {
+        status.textContent = !soundRunning || mode === "off"
+          ? "Indbygget lyd-generator: Slukket (kan afspilles over højtaler)"
+          : `Indbygget lyd aktiv over højtaler: ${labels[mode] || mode}`;
+      }
+    }
+
+    function buildSuspectProfiles(pool, areas, props) {
+      const roles = ["Arkivar", "Nattevagt", "Kok / vært", "Tekniker", "Gæst"];
+      return pool.slice(0, 4).map((name, idx) => {
+        const a = areas[idx % areas.length];
+        const b = areas[(idx + 1) % areas.length];
+        const p = props[idx % props.length];
+        const hours = 19 + idx;
+        const alibi = `Udsagn: Var i ${a} kl. ${hours}:00–${hours}:25; spor ved ${p} peger mod ${b} kl. ${hours}:15.`;
+        const clue = `Udelukkelses-spor: ${name}s forklaring ved ${p} har et tidslinje-brud på 10 min.`;
+        return { name, role: roles[idx % roles.length], alibi, clue };
+      });
+    }
+
+    function pickLockForStep(lockTypes, stepIndex) {
+      if (!lockTypes.length) {
+        return { kind: "none", label: "Sporkode", digits: 3 };
+      }
+      const expanded = [];
+      lockTypes.forEach(lt => {
+        for (let c = 0; c < lt.count; c++) expanded.push(lt);
+      });
+      const chosen = expanded[stepIndex % expanded.length];
+      if (chosen.kind === "lock3") return { kind: "cipher", label: "3-cifret lås", digits: 3 };
+      if (chosen.kind === "lock4") return { kind: "cipher", label: "4-cifret lås", digits: 4 };
+      if (chosen.kind === "cipher") return { kind: "cipher", label: "Cifferlås", digits: stepIndex % 2 === 0 ? 3 : 4 };
+      if (chosen.kind === "code") return { kind: "code", label: "Kodelås", digits: 4 };
+      if (chosen.kind === "word") return { kind: "word", label: "Ordlås", digits: 5 };
+      return { kind: "key", label: "Gemt nøgle-spor", digits: 3 };
+    }
+
+    function buildTaskMaterials(courseObj) {
+      const mats = [];
+      mats.push(`Printet PDF-sæt: deltager- & klippekort (${courseObj.items.length} opgaver) + klippe-puslespil (4 brikker)`);
+      mats.push(`Valgte rekvisitter: ${courseObj.props.join(", ")}`);
+      if (courseObj.locks.length) {
+        mats.push(`Låse & kodelåse: ${courseObj.locks.join(", ")}`);
+      }
+      if (courseObj.pm === "physical" || courseObj.pm === "hybrid") {
+        mats.push("Saks, skrivegrej til deltagerne samt evt. tape/klistermærker til opsætning af spor");
+      }
+      if (courseObj.activePropMechanics.length) {
+        courseObj.activePropMechanics.forEach(m => {
+          mats.push(`Til ${m.prop}: ${m.note}`);
+        });
+      }
+      return mats;
+    }
+
+    function buildFullCourseModel() {
+      const pm = getPlayMode();
+      const type = document.getElementById("typeSel").value;
+      const theme = getSelectedTheme();
+      const angle = document.getElementById("storyAngleSel")?.value || "mystery";
+      const customPlot = (document.getElementById("customPlotInp")?.value || "").trim();
+      const duration = parseInt(document.getElementById("durationSel").value, 10) || 30;
+      const age = document.getElementById("ageSel").value;
+      const areas = getSelectedAreas();
+      const props = getSelectedProps();
+      const lockTypes = getSelectedLockTypes();
+      const locks = getSelectedLocksSummary();
+      const branching = !!document.getElementById("branchingChk").checked;
+      const eventLogEnabled = !!document.getElementById("eventLogChk")?.checked;
+      const instOrg = document.getElementById("instOrgType")?.value || "";
+      const instGroups = parseInt(document.getElementById("instGroupCount")?.value || "3", 10) || 3;
+      const instMoveMin = parseInt(document.getElementById("instMoveMin")?.value || "2", 10) || 2;
+      const instRotation = !!document.getElementById("instRotationChk")?.checked;
+      const priceInfo = computePriceDKK(type, pm);
+
+      const mainCount = Math.max(3, Math.min(7, Math.round(duration / 18) + 2));
+      const items = [];
+      const isYoung = age.startsWith("Børn");
+      const isAdult = age.startsWith("Voksne");
+
+      const storyObj = buildDynamicStory({
+        type, theme, angle, customPlot, duration, age, pm, areas, props, locks,
+        variantOffset: storyVariantOffset
+      });
+
+      const codeWords = isYoung
+        ? ["SOL", "KAT", "BRO", "SKAT", "UR", "STJERNE", "LØVE"]
+        : ["SKYGGER", "ARKIV", "KOMPAS", "SIGNAL", "NØGLE", "CHIFR", "VOGTER"];
+
+      const alphaCodes = ["A7B2", "K4M9", "S3T8", "R6P1", "N5V4", "L2X7", "D9H3"];
+
+      const startSeedCode = isYoung
+        ? String(210 + ((storyVariantOffset * 13 + areas.length * 7) % 650))
+        : `${alphaCodes[(storyVariantOffset + 2) % alphaCodes.length]}-${10 + ((storyVariantOffset + props.length) % 89)}`;
+
+      let suspects = [];
+
+      if (type === "Mordgåde") {
+        const pool = players.length >= 3 ? players : ["Kasper", "Nanna", "Mikkel", "Freja"];
+        suspects = buildSuspectProfiles(pool, areas, props);
+
+        for (let r = 0; r < mainCount; r++) {
+          const place = areas[r % areas.length];
+          const nextPlace = areas[(r + 1) % areas.length];
+          const prop = props[r % props.length];
+          const nextProp = props[(r + 1) % props.length];
+          const isLast = r === mainCount - 1;
+          const targetSuspect = suspects[(r + storyVariantOffset) % suspects.length];
+          const witness = suspects[(r + 1) % suspects.length];
+          const propNote = PROP_MECHANICS[prop] || "";
+
+          const playerClue = isLast
+            ? `Slutafhøring: ${witness.name} nævner: "${targetSuspect.alibi}" Hvem bag sagen peger dette spor på? (Svar: 1 navn)`
+            : `Spor ved ${prop}: ${witness.name} (${witness.role}) oplyser: "${targetSuspect.alibi}" Hvem peger sporet på? (Svar: 1 navn)`;
+
+          const materialsForStep = [
+            `Udsagn fra ${witness.name}`,
+            `Rekvisit: ${prop}`,
+            propNote ? `Trick: ${propNote}` : "Skriv- & læsespor"
+          ];
+
+          items.push({
+            id: `m-${r + 1}`,
+            isBranch: false,
+            title: isLast ? `Runde ${r + 1}: Endelig anklage` : `Runde ${r + 1}: Spor & udsagn`,
+            place,
+            nextPlace,
+            prop,
+            nextProp,
+            propNote,
+            materialsForStep,
+            lockLabel: "Mistænkt-deduktion",
+            category: isLast ? "Deduktion" : "Vidne & spor",
+            playerClue,
+            prompt: isLast
+              ? `Sammenhold vidnets notat fra ${witness.name} om "${targetSuspect.alibi}" med beviserne ved ${prop}: hvem peger sporet på?`
+              : `Ved ${prop} ligger notatet om ${witness.name} (${witness.role}): "${targetSuspect.alibi}". Hvilken mistænkt peger udsagnet og sporet på?`,
+            chainNote: isLast
+              ? `Gamemaster-note: Rigtigt svar afgør runde ${r + 1}'s anklage.`
+              : `Gamemaster-note (rute): Efter løsning placeres næste spor ved ${nextProp} i ${nextPlace}.`,
+            answer: targetSuspect.name,
+            hints: [
+              `Sammenlign tidspunkter og steder i notatet med rekvisitten ${prop}.`,
+              `Læs hvilken mistænkt der omtales i selve notatet.`,
+              `Navnet begynder med "${targetSuspect.name[0].toUpperCase()}" og har ${targetSuspect.name.length} bogstaver.`
+            ],
+            morse: r === 1 && !isYoung ? toMorse(targetSuspect.name.slice(0, 4)) : ""
+          });
+
+          if (branching && !isLast && r === 0) {
+            const brSuspect = suspects[(r + 1 + storyVariantOffset) % suspects.length];
+            const brProp = props[1 % props.length];
+            const brPlace = areas[1 % areas.length];
+            items.push({
+              id: `m-br-1`,
+              isBranch: true,
+              title: "Forbundet ekstra spor: Modsigelsen i sagen",
+              place: brPlace,
+              nextPlace: areas[2 % areas.length],
+              prop: brProp,
+              propNote: PROP_MECHANICS[brProp] || "",
+              materialsForStep: [`Rekvisit: ${brProp}`, "Ekstra notat / spor-kort"],
+              lockLabel: "Ekstra spor",
+              category: "Ekstra spor (+75 pt)",
+              playerClue: `Ekstra notat ved ${brProp}: ${brSuspect.clue} Hvem rammes af dette spor? (Svar: 1 navn)`,
+              prompt: `Ekstra spor ved ${brProp}: ${brSuspect.clue} Skriv navnet på den mistænkte, som dette ekstra spor rammer.`,
+              chainNote: `Gamemaster-note: Valgfrit bonusspor (+75 pt) for at opdage modsigelsen.`,
+              answer: brSuspect.name,
+              hints: [
+                `Læs modsigelsen omhyggeligt – hvem havde tidslinje-bruddet?`,
+                `Det er den mistænkte, der nævnes i det ekstra notat.`,
+                `Første bogstav er "${brSuspect.name[0].toUpperCase()}".`
+              ],
+              morse: ""
+            });
+          }
+        }
+      } else {
+        for (let i = 0; i < mainCount; i++) {
+          const place = areas[i % areas.length];
+          const nextPlace = areas[(i + 1) % areas.length];
+          const prop = props[i % props.length];
+          const nextProp = props[(i + 1) % props.length];
+          const isLast = i === mainCount - 1;
+          const lockInfo = pickLockForStep(lockTypes, i);
+          const propNote = PROP_MECHANICS[prop] || "";
+
+          let prompt = "";
+          let playerClue = "";
+          let answer = "";
+          let hints = [];
+          let morse = "";
+
+          if (lockInfo.kind === "cipher") {
+            const salt = (storyVariantOffset * 11 + i * 23 + areas.length * 5) % 47;
+            const base = isYoung
+              ? 14 + i * 9 + salt
+              : (lockInfo.digits === 4 ? 1240 + i * 191 + salt * 13 : 148 + i * 41 + salt);
+            const delta = isYoung ? 4 + (i % 3) : (isAdult ? 17 + (i % 5) : 9 + (i % 4));
+            answer = String(base + delta);
+            playerClue = `Gåde ved ${prop}: Udgangstallet er ${base}. Læg ${delta} til for at finde koden (${answer.length} cifre).`;
+            prompt = `Låsetype: ${lockInfo.label} ved ${prop}. Udgangstallet er ${base}. Læg ${delta} til for at få den ${lockInfo.digits}-cifrede kode.`;
+            hints = [
+              `Det gælder en ${lockInfo.label} – svaret skal være et tal.`,
+              `Læg ${delta} til ${base}.`,
+              `Koden har ${answer.length} cifre.`
+            ];
+          } else if (lockInfo.kind === "code") {
+            const codeVal = alphaCodes[(i + storyVariantOffset) % alphaCodes.length];
+            answer = codeVal;
+            const clueCode = `${codeVal[0]}${Number(codeVal[1]) + 1}${codeVal[2]}${Number(codeVal[3]) + 1}`;
+            playerClue = `Kode-spor ved ${prop}: "${clueCode}" — hvert tal er ét trin for højt. Ret tallene og find koden (4 tegn).`;
+            prompt = `Låsetype: ${lockInfo.label} ved ${prop}. Kodelåsen kombinerer bogstaver og tal: sænk hvert tal med 1 fra koden "${clueCode}" for at få den rigtige kode.`;
+            hints = [
+              `Kodelåsen består af både bogstaver og tal.`,
+              `Bogstaverne i koden forbliver uændrede – kun tallene sænkes med 1.`,
+              `Koden starter med "${codeVal.slice(0, 2)}".`
+            ];
+            if (!isYoung) morse = toMorse(codeVal);
+          } else if (lockInfo.kind === "word") {
+            const w = codeWords[(i + storyVariantOffset) % codeWords.length];
+            const rev = w.split("").reverse().join("");
+            answer = w;
+            playerClue = `Ord-spor ved ${prop}: Der står "${rev}". Vend tegnene om for at finde kodeordet (${w.length} bogstaver).`;
+            prompt = `Låsetype: ${lockInfo.label} ved ${prop}. Ved sporet ses den omvendte indskrift "${rev}". Vend bogstaverne om for at finde ordet.`;
+            hints = [
+              `Det er en ordlås – svaret er et ord.`,
+              `Læs "${rev}" bagfra.`,
+              `Ordet har ${w.length} bogstaver og starter med "${w[0]}".`
+            ];
+            if (!isYoung) morse = toMorse(w.slice(0, Math.min(4, w.length)));
+          } else {
+            answer = nextProp.toUpperCase();
+            playerClue = `Nøgle-spor ved ${prop}: En brik peger på næste rekvisit i rækken. Hvilken rekvisit er næste nøgle?`;
+            prompt = `Låsetype: ${lockInfo.label} ved ${prop}. Find ud fra rekvisitterne, hvilken rekvisit der er næste nøgle i rækken.`;
+            hints = [
+              `Se på rekvisitterne, der indgår i forløbet.`,
+              `Det er en af de valgte rekvisitter.`,
+              `Ordet begynder med "${nextProp[0].toUpperCase()}".`
+            ];
+          }
+
+          if (type === "Stjerneløb") {
+            prompt = `[Post ${i + 1}] ${prompt}`;
+            playerClue = `[Post ${i + 1}] ${playerClue}`;
+          } else if (type === "Skattejagt") {
+            prompt = `[Spor ${i + 1}] ${prompt}`;
+            playerClue = `[Spor ${i + 1}] ${playerClue}`;
+          } else if (type === "Koder & Chiffre-jagt") {
+            prompt = `[Chiffre ${i + 1}] ${prompt}`;
+            playerClue = `[Chiffre ${i + 1}] ${playerClue}`;
+          } else if (type === "Sabotage & Nedtælling") {
+            prompt = `[Nedtælling ${i + 1}] ${prompt}`;
+            playerClue = `[Nedtælling ${i + 1}] ${playerClue}`;
+          } else if (type === "Vidne- & Sporjagt") {
+            prompt = `[Sporjagt ${i + 1}] ${prompt}`;
+            playerClue = `[Sporjagt ${i + 1}] ${playerClue}`;
+          } else if (type === "Gådeløsning ved bordet") {
+            prompt = `[Bordgåde ${i + 1}] ${prompt}`;
+            playerClue = `[Bordgåde ${i + 1}] ${playerClue}`;
+          } else if (isLast) {
+            prompt = `[Finale] ${prompt}`;
+            playerClue = `[Finale] ${playerClue}`;
+          }
+
+          const materialsForStep = [
+            `Rekvisit: ${prop}`,
+            lockInfo.label ? `Lås/kode: ${lockInfo.label}` : "Kode/notat",
+            propNote ? `Trick: ${propNote}` : "Opgavekort"
+          ];
+
+          const chainNote = isLast
+            ? `Gamemaster-note: Finale-kode/løsning afslutter forløbet.`
+            : `Gamemaster-note (rute): Efter løsning peger næste spor videre til ${nextPlace} ved ${nextProp}.`;
+
+          items.push({
+            id: `s-${i + 1}`,
+            isBranch: false,
+            title: isLast ? `Hovedtrin ${i + 1} (Finale)` : `Hovedtrin ${i + 1}`,
+            place,
+            nextPlace,
+            prop,
+            nextProp,
+            propNote,
+            materialsForStep,
+            lockLabel: lockInfo.label,
+            category: lockInfo.label,
+            playerClue,
+            prompt,
+            chainNote,
+            answer,
+            hints,
+            morse
+          });
+
+          if (branching && !isLast && i === 1) {
+            const nextLock = pickLockForStep(lockTypes, i + 1);
+            const saltNext = (storyVariantOffset * 11 + (i + 1) * 23 + areas.length * 5) % 47;
+            const baseNext = isYoung
+              ? 14 + (i + 1) * 9 + saltNext
+              : (nextLock.digits === 4 ? 1240 + (i + 1) * 191 + saltNext * 13 : 148 + (i + 1) * 41 + saltNext);
+            const deltaNext = isYoung ? 4 + ((i + 1) % 3) : (isAdult ? 17 + ((i + 1) % 5) : 9 + ((i + 1) % 4));
+            const nextAns = nextLock.kind === "cipher"
+              ? String(baseNext + deltaNext)
+              : nextLock.kind === "code"
+                ? alphaCodes[(i + 1 + storyVariantOffset) % alphaCodes.length]
+                : nextLock.kind === "word"
+                  ? codeWords[(i + 1 + storyVariantOffset) % codeWords.length]
+                  : props[(i + 2) % props.length].toUpperCase();
+
+            const bonusPart = String(nextAns).slice(0, 2).toUpperCase();
+            const brProp = props[(i + 1) % props.length];
+            const brPlace = areas[(i + 1) % areas.length];
+
+            items.push({
+              id: `br-${i + 1}`,
+              isBranch: true,
+              title: "Forbundet ekstra spor: For-kode",
+              place: brPlace,
+              nextPlace: areas[(i + 2) % areas.length],
+              prop: brProp,
+              propNote: PROP_MECHANICS[brProp] || "",
+              materialsForStep: [`Rekvisit: ${brProp}`, "Bonus-spor / for-kode kort"],
+              lockLabel: "Ekstra spor",
+              category: "Ekstra spor (+75 pt)",
+              playerClue: `Bonus-spor ved ${brProp}: Find de første ${bonusPart.length} tegn til en kommende kode.`,
+              prompt: `Forbundet sidespor ved ${brProp}: Et skjult spor gemmer de første ${bonusPart.length} tegn til en kommende kode (${nextLock.label}). Indtast disse ${bonusPart.length} tegn for bonuspoint.`,
+              chainNote: `Gamemaster-note: Valgfrit bonusspor (+75 pt); blokerer ikke hovedforløbet.`,
+              answer: bonusPart,
+              hints: [
+                `Et valgfrit bonusspor, som ikke blokerer hovedruten.`,
+                `Svaret er de første ${bonusPart.length} tegn på en kommende kode.`,
+                `Første tegn er "${bonusPart[0]}".`
+              ],
+              morse: ""
+            });
+          }
+        }
+      }
+
+      const activePropMechanics = props
+        .filter(p => !!PROP_MECHANICS[p])
+        .map(p => ({ prop: p, note: PROP_MECHANICS[p] }));
+
+      const rotationSchedule = [];
+      const activeGroups = pm === "institution" ? instGroups : 1;
+      if (pm === "institution" && instRotation) {
+        const stationCount = Math.max(2, areas.length);
+        const perStation = Math.max(5, Math.floor(Math.max(10, duration - instMoveMin * (activeGroups - 1)) / activeGroups));
+        for (let g = 0; g < instGroups; g++) {
+          const seq = [];
+          for (let step = 0; step < Math.min(stationCount, mainCount); step++) {
+            seq.push(areas[(g + step) % areas.length]);
+          }
+          rotationSchedule.push({
+            groupName: `Hold ${String.fromCharCode(65 + g)}`,
+            sequence: seq.join(" → "),
+            windowText: `${perStation} min pr. station + ${instMoveMin} min skift`
+          });
+        }
+      }
+
+      const teamNames = pm === "institution"
+        ? Array.from({ length: instGroups }, (_, g) => `Hold ${String.fromCharCode(65 + g)}`)
+        : players.length ? players.slice(0, 4) : ["Hold 1", "Hold 2"];
+
+      teamNames.forEach(tn => {
+        if (typeof teamScores[tn] !== "number") teamScores[tn] = 0;
+      });
+
+      const prepChecklist = [
+        `Klargør poster og klippekort i rækkefølgen: ${areas.join(" → ")}.`,
+        `Læg de valgte rekvisitter (${props.join(", ")}) frem og kobl spor/kuverter til de rigtige genstande.`,
+        ...activePropMechanics.map(m => `${m.prop}: ${m.note}`),
+        locks.length ? `Indstil og tjek låse/kodelåse (${locks.join(", ")}) ud fra facitlisten.` : `Klargør ledetråde og mistænkt-oversigt til deltagerne.`,
+        `Hav en kort 60-sekunders introduktion klar, og aftal hvordan holdene får hjælp, hvis nogen sidder fast.`
+      ];
+
+      const resetChecklist = [
+        `Saml alle løse klippekort, kuverter og noter ind fra alle steder.`,
+        `Nulstil cifferlåse, kodelåse og brikker til udgangspunktet, før næste hold eller klasse starter.`,
+        `Gør de valgte rekvisitter (${props.join(", ")}) klar på deres startpladser igen.`
+      ];
+
+      const cutoutPuzzle = buildCutoutPuzzleData(areas, props, duration, storyVariantOffset);
+
+      const baseCourse = {
+        pm,
+        type,
+        theme,
+        angle,
+        duration,
+        age,
+        areas,
+        props,
+        locks,
+        branching,
+        eventLogEnabled,
+        startSeedCode,
+        instOrg,
+        instGroups,
+        instMoveMin,
+        instRotation,
+        priceInfo,
+        mainCount,
+        branchCount: items.filter(x => x.isBranch).length,
+        items,
+        suspects,
+        activePropMechanics,
+        rotationSchedule,
+        teamNames,
+        prepChecklist,
+        resetChecklist,
+        cutoutPuzzle,
+        storyOpening: storyObj.opening,
+        storyEscalation: storyObj.escalation,
+        storyClimax: storyObj.climax,
+        storyFinale: storyObj.finale,
+        storyVariantNumber: storyObj.variantNumber,
+        story: storyObj.summary
+      };
+
+      baseCourse.taskMaterials = buildTaskMaterials(baseCourse);
+      return baseCourse;
+    }
+
+    function renderStage() {
+      const container = document.getElementById("stageCard");
+      if (!container) return;
+      syncDownloadButtons();
+
+      const check = validateAllSelections();
+
+      if (stage === "select" || !check.ok) {
+        stage = "select";
+        syncDownloadButtons();
+        container.innerHTML = `
+          <div style="padding:38px 20px;text-align:center;color:var(--ink-muted);">
+            <div class="brand-kicker" style="margin-bottom:6px;">Byg dit spil – valg først</div>
+            <h2 style="margin:0 0 8px;color:var(--ink);font-size:21px;">Preview &amp; pris vises, når alt er valgt</h2>
+            <p style="margin:0 auto 14px;max-width:560px;">
+              Sammensæt dit eget spil i venstre side – herunder <strong>afviklingsform</strong>, <strong>spiltype</strong>, <strong>tema, handling &amp; sværhedsgrad</strong>, <strong>områder, rekvisitter &amp; låse</strong> samt <strong>deltagere &amp; PIN</strong>.
+            </p>
+            ${!check.ok
+              ? `<div style="color:#fca5a5;font-size:13px;font-weight:650;">Mangler stadig ${check.missing.length} valg før preview kan åbnes.</div>`
+              : `<button type="button" class="btn-primary" onclick="openPreviewStage()">Vis preview</button>`
+            }
+            <div style="margin-top:14px;">
+              <button type="button" class="btn-test" onclick="activateTestUser()">Aktivér test-bruger</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const model = buildFullCourseModel();
+
+      if (stage === "preview" && !isPaid) {
+        container.innerHTML = `
+          <div class="preview-card">
+            <div class="preview-badge">Preview &amp; pris${isTestUser ? " • Test-bruger" : ""}</div>
+            <h2 style="margin:0 0 6px;font-size:22px;">${esc(model.type)}: ${esc(model.theme)}</h2>
+            <div style="font-size:13px;color:var(--ink-muted);margin-bottom:14px;">
+              ${esc(playModeLabel(model.pm))}
+              ${model.pm === "institution" ? ` (${esc(model.instOrg)} • ${model.instGroups} hold/stationer • ${model.instMoveMin} min skift${model.instRotation ? " • med rotation" : ""})` : ""}
+              • ${model.duration} min • ${esc(model.age)} • ${model.mainCount} hovedtrin${model.branching ? ` + ${model.branchCount} forbundet ekstra spor` : ""}
+            </div>
+
+            <div style="font-size:13px;display:grid;gap:9px;margin-bottom:14px;">
+              <div><strong>Rute &amp; områder:</strong> <div class="chip-row">${model.areas.map((a, i) => `<span class="mini-chip">${i + 1}. ${esc(a)}</span>`).join("")}</div></div>
+              <div><strong>Valgte rekvisitter:</strong> <div class="chip-row">${model.props.map(p => `<span class="mini-chip accent">${esc(p)}</span>`).join("")}</div></div>
+              ${model.locks.length ? `<div><strong>Låse &amp; kodelåse:</strong> <div class="chip-row">${model.locks.map(l => `<span class="mini-chip lock">${esc(l)}</span>`).join("")}</div></div>` : ""}
+              <div><strong>Deltagere / grupper:</strong> ${players.length ? esc(players.join(", ")) : `${model.instGroups} hold`}</div>
+            </div>
+
+            <div class="locked-teaser">
+              <strong>Det fulde forløb, A→B-kæden, klip- og klistre-kort, klippe-puslespil med tal, materialeliste, rekvisit-tricks, forbundne spor, gradvise hints, gamemaster-oversigt, facit, rotation og PDF-udskrift åbnes ved køb${isTestUser ? " (eller testkøb)" : ""}:</strong>
+              <div class="blurred-sample">
+                Trin 1 ved ${esc(model.props[0])}: Lås op &amp; gå videre • Materialer, klippekort, puslespil-tal, ekstra spor, hints og facit skjult • PDF låst indtil køb.
+              </div>
+            </div>
+
+            <div class="paywall-box">
+              <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--ok);">Pris for netop dette forløb</div>
+              <div class="pay-price">${isTestUser ? `0 kr. (testkøb • normalpris ${model.priceInfo.total} kr.)` : `${model.priceInfo.total} kr.`}</div>
+              <div class="pay-breakdown">
+                ${esc(model.type)}: ${model.priceInfo.base} kr.${model.priceInfo.addon > 0 ? ` + Skole/institution/event rotationspakke: ${model.priceInfo.addon} kr.` : ""}
+              </div>
+              <div style="font-size:13px;color:var(--ink-muted);">
+                ${isTestUser
+                  ? "Som test-bruger ser du først previewet som normalt. Tryk på <strong>Testkøb</strong> herunder for at åbne det fulde forløb, klippekort, gamemaster-guide, PIN-facit og PDF præcis som ved et normalt køb."
+                  : "Efter betaling åbnes <strong>det fulde forløb</strong> med alle trin, klip- og klistre-kort, klippe-puslespil med tal, materialeliste, rekvisit-tricks, forbundne ekstra spor, gradvise hints, gamemaster-guide, facit, rotation samt <strong>Print / Gem som PDF</strong> (kun deltager-PDF, kun gamemaster-PDF eller begge samlet)."
+                }
+              </div>
+
+              <div class="pay-fields">
+                <div>
+                  <label for="payRefInp">Betalingsreference / navn</label>
+                  <input id="payRefInp" type="text" placeholder="Fx Skole / holdnavn" value="${esc(players[0] || "Arrangør")}" />
+                </div>
+                <div>
+                  <label for="payMethodSel">Betalingsmetode</label>
+                  <select id="payMethodSel">
+                    <option value="Kortbetaling">Kortbetaling</option>
+                    <option value="MobilePay / Faktura">MobilePay / Faktura</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                ${isTestUser
+                  ? `<button type="button" class="btn-pay" onclick="completeTestPurchaseAndOpenFull()">Testkøb (0 kr.) &amp; åbn fuldt forløb</button>`
+                  : `<button type="button" class="btn-pay" onclick="completePaymentAndOpenFull()">Betal ${model.priceInfo.total} kr. &amp; åbn fuldt forløb</button>`
+                }
+                <button type="button" class="btn-sec" onclick="backToSelections()">Tilbage til valg</button>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      fullCourse = model;
+      syncDownloadButtons();
+
+      const solvedCount = model.items.filter(it => !!solvedMap[it.id]).length;
+
+      const eventLogHtml = (model.eventLogEnabled && eventLog.length) ? `
+        <div class="soft-tile" style="margin-bottom:16px;">
+          <strong style="color:var(--brand-hover);">Handlings- &amp; begivenhedslog</strong>
+          <ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:3px;font-size:12.5px;color:var(--ink-muted);">
+            ${eventLog.map(ev => `<li>${esc(ev)}</li>`).join("")}
+          </ul>
+        </div>
+      ` : "";
+
+      const propMechanicsBannerHtml = model.activePropMechanics.length ? `
+        <div class="story-banner" style="border-color:rgba(183,148,244,0.48);background:rgba(183,148,244,0.08);">
+          <strong style="color:#ede9fe;display:block;margin-bottom:4px;">Særlige rekvisit-tricks i forløbet</strong>
+          <ul style="margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px;">
+            ${model.activePropMechanics.map(m => `<li><strong>${esc(m.prop)}:</strong> ${esc(m.note)}</li>`).join("")}
+          </ul>
+        </div>
+      ` : "";
+
+      const instScheduleHtml = (model.pm === "institution" && model.rotationSchedule.length) ? `
+        <div class="story-banner" style="border-color:rgba(183,148,244,0.5);background:rgba(183,148,244,0.09);">
+          <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#ede9fe;margin-bottom:6px;">
+            Skole, institution &amp; event – rotationsplan (${esc(model.instOrg)})
+          </div>
+          <ul style="margin:0;padding-left:18px;display:grid;gap:5px;font-size:13px;">
+            ${model.rotationSchedule.map(r => `<li><strong>${esc(r.groupName)}</strong> (${esc(r.windowText)}): ${esc(r.sequence)}</li>`).join("")}
+          </ul>
+        </div>
+      ` : "";
+
+      const suspectsHtml = (model.type === "Mordgåde" && model.suspects.length) ? `
+        <div class="soft-tile" style="margin-bottom:16px;">
+          <strong style="color:var(--brand-hover);">Mistænkte &amp; udsagn i sagen (${model.suspects.length})</strong>
+          <div class="suspect-strip">
+            ${model.suspects.map(sp => `
+              <div class="suspect-card">
+                <div><strong>${esc(sp.name)}</strong> <span style="color:var(--ink-subtle);">(${esc(sp.role)})</span></div>
+                <div style="color:var(--ink-muted);margin-top:4px;">${esc(sp.alibi)}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      const cardsHtml = model.items.map((it, idx) => {
+        const isSolved = !!solvedMap[it.id];
+        const currentHintLvl = hintLevelMap[it.id] || 0;
+        const visibleHints = it.hints.slice(0, currentHintLvl);
+
+        return `
+          <article class="task-card ${it.isBranch ? "is-branch" : ""} ${isSolved ? "is-solved" : ""}">
+            <div class="task-top">
+              <span>${it.isBranch ? "Forbundet ekstra spor" : `Trin ${idx + 1} af ${model.items.length}`} • ${esc(it.place)} • <span style="color:var(--ink-muted);">${esc(it.lockLabel)}</span></span>
+              <span>Rekvisit: ${esc(it.prop)} ${isSolved ? "• Løst ✓" : ""}</span>
+            </div>
+            <h4 style="margin:0 0 6px;">${esc(it.title)}</h4>
+            <div class="task-prompt">
+              ${esc(it.prompt)}
+              ${it.morse ? `<div class="morse-strip">MORSE-SPOR: ${esc(it.morse)}</div>` : ""}
+              ${it.propNote ? `<div class="prop-trick-note"><strong>Rekvisit-funktion (${esc(it.prop)}):</strong> ${esc(it.propNote)}</div>` : ""}
+              <div class="chain-note">${esc(it.chainNote)}</div>
+            </div>
+
+            ${visibleHints.length ? `
+              <div class="hint-box">
+                <strong>Gradvise hints (${visibleHints.length}/${it.hints.length}):</strong>
+                <ul style="margin:5px 0 0;padding-left:18px;display:grid;gap:3px;">
+                  ${visibleHints.map((h, hIdx) => `<li><strong>Hint ${hIdx + 1}:</strong> ${esc(h)}</li>`).join("")}
+                </ul>
+              </div>
+            ` : ""}
+
+            <div class="answer-row">
+              <input type="text" id="ansInp-${esc(it.id)}" placeholder="Svar / kode" onkeydown="if(event.key==='Enter'){event.preventDefault();checkFullAnswer('${escJs(it.id)}', '${escJs(it.answer)}');}" />
+              <button type="button" class="btn-primary" onclick="checkFullAnswer('${escJs(it.id)}', '${escJs(it.answer)}')">Tjek svar</button>
+              <button type="button" class="btn-sm" onclick="revealNextHint('${escJs(it.id)}', ${it.hints.length})" ${currentHintLvl >= it.hints.length ? "disabled" : ""}>
+                ${currentHintLvl >= it.hints.length ? "Alle hints vist" : `Næste hint (${currentHintLvl}/${it.hints.length})`}
+              </button>
+              <span id="ansFb-${esc(it.id)}" class="${isSolved ? "feedback-ok" : "feedback-muted"}">
+                ${isSolved ? "Løst!" : (ansUnlocked ? `Facit: ${esc(it.answer)}` : "Facit låst bag værts-PIN")}
+              </span>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      const hostFacitHtml = ansUnlocked ? `
+        <div class="key-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="color:var(--ok);">Komplet facitoversigt (PIN godkendt):</strong>
+            <div class="tool-group">
+              <button type="button" class="btn-sm" onclick="copyFacitList()">Kopiér facit</button>
+              <button type="button" class="btn-sm" onclick="lockFacitAgain()">Skjul facit igen</button>
+            </div>
+          </div>
+          <ul style="margin:8px 0 0;padding-left:18px;display:grid;gap:4px;">
+            ${model.items.map(it => `<li><strong>${esc(it.title)} (${esc(it.place)} • ${esc(it.lockLabel)}):</strong> ${esc(it.answer)}</li>`).join("")}
+            <li><strong>Klippe-puslespil samlet tal:</strong> ${esc(model.cutoutPuzzle.totalNumber)}</li>
+          </ul>
+          <div id="copyFacitStatus" class="feedback-ok" style="margin-top:8px;"></div>
+        </div>
+      ` : `
+        <div class="soft-tile" style="margin-top:16px;">
+          <strong>Værts-PIN kræves for at vise samlet facit</strong>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;">
+            <input type="password" id="pinCheckInp" maxlength="8" placeholder="Indtast PIN" style="width:140px;text-align:center;" onkeydown="if(event.key==='Enter'){event.preventDefault();unlockFacitWithPin();}" />
+            <button type="button" class="btn-primary" onclick="unlockFacitWithPin()">Lås facit op</button>
+            <span id="pinCheckMsg" class="feedback-muted"></span>
+          </div>
+        </div>
+      `;
+
+      const cutoutsTabContent = `
+        <div class="gm-panel">
+          <h3 style="margin:0 0 6px;">Klip- &amp; klistre-kort til fysisk opsætning</h3>
+          <p style="margin:0;color:var(--ink-muted);font-size:13px;">
+            Klip kortene ud langs den stiplede kant, placer dem ved de angivne rekvisitter, og lad deltagerne selv finde næste spor og kode ud fra gåderne.
+          </p>
+
+          <div class="cutout-grid">
+            ${model.items.map((it, idx) => `
+              <div class="cutout-card">
+                <div class="cutout-header-row">
+                  <span class="cutout-tag">Kort ${String(idx + 1).padStart(2, "0")} • ${it.isBranch ? "Ekstra spor" : "Post"}</span>
+                  <span class="mini-chip accent">${esc(it.prop)}</span>
+                </div>
+                <div style="border-top:1px solid var(--line);padding-top:6px;">${esc(it.playerClue)}</div>
+                <div style="font-size:11.5px;color:#a7f3d0;">Fundet kode / spor: _______________________</div>
+                <div class="cutout-shear-line">✂ Klip langs den stiplede kant</div>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="soft-tile" style="margin-top:16px;">
+            <strong style="color:var(--brand-hover);">Klippe-puslespil med tal (klip ud &amp; saml tallet)</strong>
+            <p style="margin:6px 0 0;color:var(--ink-muted);font-size:12.5px;">
+              ${esc(model.cutoutPuzzle.playerInstruction)}
+            </p>
+            <div class="puzzle-grid">
+              ${model.cutoutPuzzle.pieces.map(pz => `
+                <div class="puzzle-piece">
+                  <div class="cutout-tag">${esc(pz.label)}</div>
+                  <div style="font-size:12px;color:var(--ink-muted);">Gemt ved: <strong>${esc(pz.prop)}</strong></div>
+                  <div class="puzzle-num">${ansUnlocked ? esc(pz.digit) : "?"}</div>
+                  <div style="font-size:11.5px;color:#a7f3d0;">Fundet brik: ________</div>
+                </div>
+              `).join("")}
+            </div>
+            <div style="margin-top:10px;font-size:12px;color:#a7f3d0;">
+              Samlet tal fra brikkerne: _______________________
+            </div>
+          </div>
+        </div>
+      `;
+
+      const gmTabContent = `
+        <div class="gm-panel">
+          <h3 style="margin:0 0 6px;">Gamemaster- &amp; læreroversigt</h3>
+          <p style="margin:0;color:var(--ink-muted);font-size:13px;">
+            Alt du skal bruge før start, undervejs i rummet/klassen og til oprydning til næste hold.
+          </p>
+
+          <div class="gm-grid">
+            <div class="gm-box">
+              <strong style="color:var(--brand-hover);">Materialer til opgaverne</strong>
+              <ul>${model.taskMaterials.map(m => `<li>${esc(m)}</li>`).join("")}</ul>
+            </div>
+            <div class="gm-box">
+              <strong style="color:var(--brand-hover);">1. Før start (klargøring)</strong>
+              <ul>${model.prepChecklist.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+            </div>
+            <div class="gm-box">
+              <strong style="color:var(--ok);">2. Nulstilling mellem hold</strong>
+              <ul>${model.resetChecklist.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+            </div>
+          </div>
+
+          <div class="gm-box" style="margin-top:12px;">
+            <strong style="color:#bae6fd;">3. Hurtig post-, låse- &amp; spor-overblik til gamemaster</strong>
+            <ul style="margin-top:8px;">
+              ${model.items.map((it, i) => `
+                <li>
+                  <strong>${i + 1}. ${esc(it.title)}</strong> (${esc(it.place)} → ${esc(it.nextPlace || it.place)} • ${esc(it.lockLabel)} • Rekvisit: ${esc(it.prop)}):
+                  <em>Svar/kode: ${esc(it.answer)}</em> — Første hint: ${esc(it.hints[0] || "")}
+                </li>
+              `).join("")}
+              <li><strong>Klippe-puslespil:</strong> ${esc(model.cutoutPuzzle.gmInstruction)}</li>
+            </ul>
+          </div>
+
+          <div class="story-banner" style="margin-top:12px;margin-bottom:0;">
+            <strong style="color:var(--brand-hover);display:block;margin-bottom:4px;">Optrapning &amp; finale-oplæsning</strong>
+            <div style="margin-bottom:6px;"><strong>Undervejs:</strong> ${esc(model.storyEscalation)}</div>
+            <div><strong>Finale:</strong> ${esc(model.storyFinale)}</div>
+          </div>
+        </div>
+      `;
+
+      const scoresTabContent = `
+        <div class="gm-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0 0 4px;">Point &amp; holdstatus</h3>
+              <p style="margin:0;color:var(--ink-muted);font-size:13px;">
+                Hold styr på point pr. hold/gruppe (fx +100 pr. hovedtrin og +75 pr. forbundet ekstra spor).
+              </p>
+            </div>
+            <button type="button" class="btn-sm" onclick="resetTeamScores()">Nulstil point</button>
+          </div>
+          <table class="score-table">
+            <thead>
+              <tr>
+                <th>Hold / deltager</th>
+                <th>Point</th>
+                <th>Hurtige point</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${model.teamNames.map(tn => {
+                const pts = teamScores[tn] || 0;
+                return `
+                  <tr>
+                    <td><strong>${esc(tn)}</strong></td>
+                    <td><input type="number" value="${pts}" onchange="setTeamScore('${escJs(tn)}', this.value)" /></td>
+                    <td>
+                      <button type="button" class="btn-sm" onclick="addTeamScore('${escJs(tn)}', 100)">+100</button>
+                      <button type="button" class="btn-sm" onclick="addTeamScore('${escJs(tn)}', 75)">+75 bonus</button>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      const activeTabHtml = activeFullTab === "cutouts"
+        ? cutoutsTabContent
+        : activeFullTab === "gm"
+          ? gmTabContent
+          : activeFullTab === "scores"
+            ? scoresTabContent
+            : `
+              <div class="story-banner">
+                <strong style="color:var(--brand-hover);display:block;margin-bottom:4px;">Start &amp; klargøring (Startkode: <code>${esc(model.startSeedCode)}</code>)</strong>
+                <div>Rekvisitter: ${esc(model.props.join(", "))}${model.locks.length ? ` • Låse: ${esc(model.locks.join(", "))}` : ""} • Deltagere: ${players.length ? esc(players.join(", ")) : `${model.instGroups} grupper`}</div>
+              </div>
+
+              ${eventLogHtml}
+              ${propMechanicsBannerHtml}
+              ${suspectsHtml}
+              ${cardsHtml}
+              ${hostFacitHtml}
+            `;
+
+      container.innerHTML = `
+        <div class="view-bar">
+          <div>
+            <span style="padding:3px 9px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-size:11.5px;font-weight:700;">
+              ${isTestUser ? "Testkøb • Fuldt forløb" : "Fuldt forløb"} • Kvittering ${esc(receiptCode)}
+            </span>
+          </div>
+          <div class="pdf-export-controls">
+            <select id="stagePdfScopeSel" class="pdf-scope-sel" aria-label="Vælg PDF-udgave" onchange="onPdfScopeChange('stagePdfScopeSel')">
+              <option value="both" ${pdfScope === "both" ? "selected" : ""}>Begge samlet (deltager + gamemaster)</option>
+              <option value="players" ${pdfScope === "players" ? "selected" : ""}>Kun deltager-PDF</option>
+              <option value="gm" ${pdfScope === "gm" ? "selected" : ""}>Kun gamemaster-PDF</option>
+            </select>
+            <button type="button" class="btn-primary" id="stageDlPdfBtn" onclick="printFullPdf()">Print / Gem (${esc(pdfScopeLabel(pdfScope))})</button>
+          </div>
+        </div>
+
+        <div class="tab-strip no-print">
+          <button type="button" class="tab-btn ${activeFullTab === "course" ? "active" : ""}" onclick="setFullTab('course')">Forløb &amp; gåder (${model.items.length})</button>
+          <button type="button" class="tab-btn ${activeFullTab === "cutouts" ? "active" : ""}" onclick="setFullTab('cutouts')">Klip- &amp; klistre-kort</button>
+          <button type="button" class="tab-btn ${activeFullTab === "gm" ? "active" : ""}" onclick="setFullTab('gm')">Gamemaster-guide</button>
+          <button type="button" class="tab-btn ${activeFullTab === "scores" ? "active" : ""}" onclick="setFullTab('scores')">Point &amp; hold</button>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-box"><div class="stat-label">Spiltype</div><div class="stat-val">${esc(model.type)}</div></div>
+          <div class="stat-box"><div class="stat-label">Sværhedsgrad</div><div class="stat-val">${esc(model.age.split("•")[0].trim())}</div></div>
+          <div class="stat-box"><div class="stat-label">Varighed</div><div class="stat-val">${model.duration} min</div></div>
+          <div class="stat-box"><div class="stat-label">Løst</div><div class="stat-val">${solvedCount} / ${model.items.length}</div></div>
+        </div>
+
+        <div class="lead-box">
+          <div class="brand-kicker">Fuldt forløb • Handling &amp; historie (vinkel #${model.storyVariantNumber})</div>
+          <h2 style="margin:4px 0 6px;">${esc(model.type)}: ${esc(model.theme)}</h2>
+          <p style="margin:0 0 8px;color:var(--ink);">${esc(model.storyOpening)}</p>
+          <p style="margin:0;color:var(--ink-muted);font-size:13.5px;">${esc(model.storyEscalation)}</p>
+        </div>
+
+        ${instScheduleHtml}
+        ${activeTabHtml}
+      `;
+      syncPdfScopeUI();
+    }
+
+    function setFullTab(tab) {
+      activeFullTab = tab;
+      renderStage();
+    }
+
+    function setTeamScore(name, val) {
+      teamScores[name] = parseInt(val, 10) || 0;
+      renderStage();
+    }
+
+    function addTeamScore(name, delta) {
+      teamScores[name] = (teamScores[name] || 0) + delta;
+      pushEventLog(`${name} fik +${delta} point.`);
+      renderStage();
+    }
+
+    function resetTeamScores() {
+      Object.keys(teamScores).forEach(k => { teamScores[k] = 0; });
+      pushEventLog("Alle holdpoint blev nulstillet.");
+      renderStage();
+    }
+
+    function copyFacitList() {
+      if (!fullCourse) return;
+      const lines = fullCourse.items.map(it => `${it.title} (${it.place}): ${it.answer}`);
+      lines.push(`Klippe-puslespil samlet tal: ${fullCourse.cutoutPuzzle.totalNumber}`);
+      const txt = lines.join("\n");
+      const statusEl = document.getElementById("copyFacitStatus");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          if (statusEl) statusEl.textContent = "Facit kopieret til udklipsholder.";
+        }).catch(() => {
+          if (statusEl) statusEl.textContent = "Kunne ikke kopiere automatisk – markér og kopiér facitlisten ovenfor.";
+        });
+      }
+    }
+
+    function revealNextHint(id, maxHints) {
+      const curr = hintLevelMap[id] || 0;
+      if (curr < maxHints) {
+        hintLevelMap[id] = curr + 1;
+        pushEventLog(`Hint ${hintLevelMap[id]} åbnet på opgave ${id}.`);
+        renderStage();
+      }
+    }
+
+    function unlockFacitWithPin() {
+      const expected = (document.getElementById("pinInp")?.value || "").trim() || "1234";
+      const entered = (document.getElementById("pinCheckInp")?.value || "").trim();
+      const msg = document.getElementById("pinCheckMsg");
+      if (entered === expected) {
+        ansUnlocked = true;
+        pushEventLog("Gamemaster-facit blev låst op med PIN.");
+        renderStage();
+      } else if (msg) {
+        msg.textContent = "Forkert PIN.";
+        msg.className = "feedback-err";
+      }
+    }
+
+    function lockFacitAgain() {
+      ansUnlocked = false;
+      renderStage();
+    }
+
+    function checkFullAnswer(id, expected) {
+      const inp = document.getElementById(`ansInp-${id}`);
+      const fb = document.getElementById(`ansFb-${id}`);
+      if (!inp || !fb) return;
+      const got = normalizeAns(inp.value);
+      const want = normalizeAns(expected);
+      if (got && got === want) {
+        solvedMap[id] = true;
+        pushEventLog(`Opgave ${id} blev løst korrekt.`);
+        renderStage();
+      } else {
+        fb.textContent = "Det passer ikke helt – prøv igen eller brug et hint.";
+        fb.className = "feedback-err";
+      }
+    }
+
+    function onConfigMutated() {
+      solvedMap = {};
+      hintLevelMap = {};
+      ansUnlocked = false;
+      syncGameTypeUI();
+      renderRouteOrderList(getSelectedAreas());
+      if (stage === "preview") {
+        stage = "select";
+      }
+      renderBottomStatus();
+      renderStage();
+    }
+
+    function handleConfigSubmit(e) {
+      e.preventDefault();
+      openPreviewStage();
+    }
+
+    function openPreviewStage() {
+      const check = validateAllSelections();
+      if (!check.ok) {
+        stage = "select";
+        renderBottomStatus();
+        renderStage();
+        return;
+      }
+      stage = isPaid ? "full" : "preview";
+      renderBottomStatus();
+      renderStage();
+    }
+
+    function backToSelections() {
+      stage = "select";
+      renderBottomStatus();
+      renderStage();
+    }
+
+    function completeTestPurchaseAndOpenFull() {
+      const check = validateAllSelections();
+      if (!check.ok) {
+        stage = "select";
+        renderBottomStatus();
+        renderStage();
+        return;
+      }
+      solvedMap = {};
+      hintLevelMap = {};
+      ansUnlocked = false;
+      isTestUser = true;
+      isPaid = true;
+      receiptCode = "TESTKØB-" + Math.random().toString(36).substring(2, 6).toUpperCase();
+      eventLog = [`Testkøb gennemført • Fuldt forløb åbnet (kvittering ${receiptCode}).`];
+      activeFullTab = "course";
+      stage = "full";
+      syncGameTypeUI();
+      renderBottomStatus();
+      renderStage();
+    }
+
+    function completePaymentAndOpenFull() {
+      const check = validateAllSelections();
+      if (!check.ok) {
+        stage = "select";
+        renderBottomStatus();
+        renderStage();
+        return;
+      }
+      solvedMap = {};
+      hintLevelMap = {};
+      ansUnlocked = false;
+      isTestUser = false;
+      isPaid = true;
+      receiptCode = "BET-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+      eventLog = [`Fuldt forløb åbnet (kvittering ${receiptCode}).`];
+      activeFullTab = "course";
+      stage = "full";
+      syncGameTypeUI();
+      renderBottomStatus();
+      renderStage();
+    }
+
+    function buildPdfPlayerHeader(c, participantText) {
+      return `
+        <div style="border-bottom:2px solid #111827;padding-bottom:8px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#4b5563;">
+            <span>Deltagerark • Skygge &amp; Spor</span>
+            <span>Startkode: ${esc(c.startSeedCode)}</span>
+          </div>
+          <h1 style="margin:2px 0 4px;font-size:19px;color:#111827;">${esc(c.type)}: ${esc(c.theme)}</h1>
+          <div style="font-size:11px;color:#374151;">
+            ${esc(playModeLabel(c.pm))} • ${c.duration} min • ${esc(c.age)} • Hold/deltagere: ${esc(participantText)}
+          </div>
+        </div>
+        <div class="pdf-keep-together" style="padding:10px 12px;border:1px solid #9ca3af;border-left:4px solid #111827;background:#f9fafb;margin-bottom:12px;">
+          <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:#111827;margin-bottom:4px;">Historien begynder</div>
+          <p style="margin:0 0 6px;font-size:12px;color:#111827;">${esc(c.storyOpening)}</p>
+          <p style="margin:0;font-size:11.5px;color:#374151;">${esc(c.storyEscalation)}</p>
+        </div>
+      `;
+    }
+
+    function buildPdfSuspectsSection(c) {
+      if (c.type !== "Mordgåde" || !c.suspects.length) return "";
+      return `
+        <div class="pdf-keep-together" style="margin-bottom:14px;">
+          <h2 class="pdf-heading-keep" style="margin:0 0 6px;font-size:14px;color:#111827;">Mistænkte &amp; udsagn</h2>
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+            <tbody>
+              ${c.suspects.map(sp => `
+                <tr>
+                  <td style="border:1px solid #9ca3af;padding:7px 9px;width:28%;vertical-align:top;">
+                    <strong>${esc(sp.name)}</strong><br/>
+                    <span style="color:#4b5563;">${esc(sp.role)}</span>
+                  </td>
+                  <td style="border:1px solid #9ca3af;padding:7px 9px;vertical-align:top;color:#111827;">
+                    ${esc(sp.alibi)}
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function buildPdfPlayerCardsSection(c) {
+      return `
+        <h2 class="pdf-heading-keep" style="margin:12px 0 4px;font-size:14.5px;color:#111827;">Gåder &amp; klippekort til deltagerne</h2>
+        <p style="margin:0 0 10px;font-size:11.5px;color:#374151;">
+          Klip kortene ud langs den stiplede kant og løs opgaverne selv – find frem til næste nøgle, kode eller mistænkt ud fra sporet.
+        </p>
+        ${c.items.map((it, i) => `
+          <div class="pdf-keep-together" style="border:1.5px dashed #374151;padding:10px 12px;margin-bottom:10px;background:#ffffff;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10.5px;font-weight:800;text-transform:uppercase;color:#111827;margin-bottom:5px;border-bottom:1px solid #e5e7eb;padding-bottom:4px;">
+              <span>Kort ${String(i + 1).padStart(2, "0")} • ${it.isBranch ? "Ekstra spor" : "Opgave"} • ${esc(it.lockLabel)}</span>
+              <span>Rekvisit: ${esc(it.prop)}</span>
+            </div>
+            <div style="font-size:12.5px;color:#111827;margin-bottom:6px;">${esc(it.playerClue)}</div>
+            ${it.morse ? `<div style="font-size:11px;font-family:monospace;padding:5px 7px;background:#f3f4f6;border:1px solid #d1d5db;margin-bottom:6px;">MORSE: ${esc(it.morse)}</div>` : ""}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 8px;border:1px solid #9ca3af;background:#f9fafb;font-size:11px;color:#111827;">
+              <div><strong>Fundet svar / kode:</strong> ____________________</div>
+              <div><strong>Næste spor / note:</strong> ____________________</div>
+            </div>
+            <div style="font-size:9.5px;letter-spacing:0.05em;text-transform:uppercase;color:#6b7280;margin-top:5px;">
+              ✂ Klip langs den stiplede kant
+            </div>
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function buildPdfCutoutPuzzleSection(c) {
+      const pz = c.cutoutPuzzle.pieces;
+      const cell = (piece) => `
+        <td style="width:50%;border:1.5px dashed #111827;padding:9px 10px;vertical-align:top;background:#ffffff;">
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;text-transform:uppercase;color:#111827;">
+            <span>${esc(piece.label)}</span>
+            <span>✂ Klip</span>
+          </div>
+          <div style="font-size:11px;color:#374151;margin-top:2px;">Ved rekvisit: <strong>${esc(piece.prop)}</strong></div>
+          <div style="font-size:22px;font-weight:900;text-align:center;padding:8px 0;color:#111827;">${esc(piece.digit)}</div>
+          <div style="font-size:11px;color:#111827;">Notér ciffer: ____________</div>
+        </td>
+      `;
+      return `
+        <div class="pdf-keep-together" style="margin-top:14px;">
+          <h2 class="pdf-heading-keep" style="margin:0 0 4px;font-size:14.5px;color:#111827;">Klippe-puslespil med tal</h2>
+          <p style="margin:0 0 8px;font-size:11.5px;color:#374151;">${esc(c.cutoutPuzzle.playerInstruction)}</p>
+          <table style="width:100%;border-collapse:separate;border-spacing:8px;margin:0 0 8px;">
+            <tr>${cell(pz[0])}${cell(pz[1])}</tr>
+            <tr>${cell(pz[2])}${cell(pz[3])}</tr>
+          </table>
+          <div style="padding:7px 9px;border:1px solid #9ca3af;background:#f9fafb;font-size:11.5px;color:#111827;">
+            <strong>Samlet kode fra brikkerne:</strong> __________________________________________________
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPdfPlayersPart(c, participantText) {
+      return `
+        <div>
+          ${buildPdfPlayerHeader(c, participantText)}
+          ${buildPdfSuspectsSection(c)}
+          ${buildPdfPlayerCardsSection(c)}
+          ${buildPdfCutoutPuzzleSection(c)}
+        </div>
+      `;
+    }
+
+    function buildPdfGamemasterSection(c, forceNewPage) {
+      const breakClass = forceNewPage ? 'class="pdf-page-break"' : "";
+      const topBorderStyle = forceNewPage ? "border-top:2px solid #111827;padding-top:10px;" : "padding-top:2px;";
+      return `
+        <div ${breakClass} style="${topBorderStyle}">
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#4b5563;">
+            Fortrolig gamemaster-guide • Kun til arrangør
+          </div>
+          <h2 class="pdf-heading-keep" style="margin:2px 0 6px;font-size:17px;color:#111827;">Gamemaster-oversigt: ${esc(c.type)} (${esc(c.theme)})</h2>
+          <p style="margin:0 0 10px;font-size:11.5px;color:#374151;">
+            <strong>Kvittering:</strong> ${esc(receiptCode)} • <strong>Startkode:</strong> ${esc(c.startSeedCode)} • <strong>Rute-kæde (A → B):</strong> ${esc(c.areas.join(" → "))}
+            ${c.locks.length ? ` • <strong>Låse:</strong> ${esc(c.locks.join(", "))}` : ""}
+          </p>
+
+          <div class="pdf-keep-together" style="margin-bottom:10px;padding:9px 11px;border:1px solid #9ca3af;background:#f9fafb;">
+            <h3 class="pdf-heading-keep" style="margin:0 0 5px;font-size:13px;color:#111827;">Samlet materialeliste</h3>
+            <ul style="margin:0;padding-left:18px;font-size:11.5px;color:#111827;">
+              ${c.taskMaterials.map(m => `<li style="margin-bottom:2px;">${esc(m)}</li>`).join("")}
+            </ul>
+          </div>
+
+          <h3 class="pdf-heading-keep" style="margin:10px 0 6px;font-size:13.5px;color:#111827;">Opgave-for-opgave: rute, materialer, facit &amp; hints</h3>
+          ${c.items.map((it, idx) => `
+            <div class="pdf-keep-together" style="border:1px solid #9ca3af;padding:8px 10px;margin-bottom:8px;background:#ffffff;font-size:11.5px;">
+              <div style="font-weight:800;color:#111827;">
+                ${idx + 1}. ${esc(it.title)} — ${esc(it.place)} → ${esc(it.nextPlace || it.place)} (${esc(it.lockLabel)})
+              </div>
+              <div style="margin-top:3px;color:#111827;">
+                <strong>Facit:</strong> ${esc(it.answer)} • <strong>Rekvisit:</strong> ${esc(it.prop)}
+              </div>
+              <div style="margin-top:2px;color:#374151;">
+                <strong>Materialer til trin:</strong> ${esc(it.materialsForStep.join(", "))}
+              </div>
+              <div style="margin-top:2px;color:#374151;">
+                <strong>Gradvise hints:</strong> ${esc(it.hints.join(" | "))}
+              </div>
+            </div>
+          `).join("")}
+
+          <div class="pdf-keep-together" style="padding:9px 11px;border:1px solid #9ca3af;background:#f9fafb;font-size:11.5px;">
+            <p style="margin:0 0 5px;color:#111827;"><strong>Klippe-puslespil (facit):</strong> ${esc(c.cutoutPuzzle.gmInstruction)}</p>
+            ${c.rotationSchedule.length ? `<p style="margin:0 0 5px;color:#111827;"><strong>Rotation:</strong> ${c.rotationSchedule.map(r => `${esc(r.groupName)}: ${esc(r.sequence)} (${esc(r.windowText)})`).join(" | ")}</p>` : ""}
+            <p style="margin:0 0 5px;color:#111827;"><strong>Før start:</strong> ${esc(c.prepChecklist.join(" • "))}</p>
+            <p style="margin:0 0 5px;color:#111827;"><strong>Nulstilling mellem hold:</strong> ${esc(c.resetChecklist.join(" • "))}</p>
+            <p style="margin:0;color:#111827;"><strong>Finale / afslutning:</strong> ${esc(c.storyFinale)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildFullPdfHtml() {
+      if (!fullCourse) return "";
+      const c = fullCourse;
+      const participantText = players.length ? players.join(", ") : `${c.instGroups} hold`;
+      if (pdfScope === "players") {
+        return buildPdfPlayersPart(c, participantText);
+      }
+      if (pdfScope === "gm") {
+        return buildPdfGamemasterSection(c, false);
+      }
+      return `
+        <div>
+          ${buildPdfPlayersPart(c, participantText)}
+          ${buildPdfGamemasterSection(c, true)}
+        </div>
+      `;
+    }
+
+    function printFullPdf() {
+      if (!isPaid || stage !== "full") return;
+      fullCourse = buildFullCourseModel();
+      const dossier = document.getElementById("printDossier");
+      if (!dossier) return;
+      dossier.innerHTML = buildFullPdfHtml();
+      document.body.classList.add("paid-full-access");
+      window.print();
+    }
+
+    window.addEventListener("afterprint", () => {
+      syncDownloadButtons();
+    });
+
+    function resetEverything() {
+      stopSound();
+      areaOrder = [];
+      storyVariantOffset = 0;
+      solvedMap = {};
+      hintLevelMap = {};
+      teamScores = {};
+      eventLog = [];
+      pdfScope = "both";
+      activeFullTab = "course";
+      stage = "select";
+      isPaid = false;
+      isTestUser = false;
+      receiptCode = "";
+      fullCourse = null;
+      ansUnlocked = false;
+      document.querySelector('input[name="playMode"][value="physical"]').checked = true;
+      document.getElementById("instSubOptions").classList.add("hidden");
+      document.getElementById("instOrgType").value = "";
+      document.getElementById("instGroupCount").value = "3";
+      document.getElementById("instMoveMin").value = "2";
+      document.getElementById("instRotationChk").checked = true;
+      document.getElementById("typeSel").value = "Escape Room";
+      document.getElementById("themeSel").value = "Detektiv & Krimi";
+      document.getElementById("customThemeInp").value = "";
+      document.getElementById("customThemeInp").classList.add("hidden");
+      document.getElementById("storyAngleSel").value = "mystery";
+      document.getElementById("customPlotInp").value = "";
+      document.getElementById("customPlotInp").classList.add("hidden");
+      document.getElementById("durationSel").value = "30";
+      document.getElementById("ageSel").value = "Blandet familie";
+      document.getElementById("branchingChk").checked = true;
+      if (document.getElementById("eventLogChk")) document.getElementById("eventLogChk").checked = true;
+      document.getElementById("soundModeSel").value = "off";
+      syncSoundUI();
+      onConfigMutated();
+    }
+
+    function renderPlayers() {
+      document.getElementById("playerCountLbl").textContent = `${players.length}/${MAX_PLAYERS}`;
+      document.getElementById("playerPills").innerHTML = players.map((p, idx) =>
+        `<span class="pill">${esc(p)} <button type="button" onclick="removePlayer(${idx})">×</button></span>`
+      ).join("");
+    }
+
+    function onPlayerKey(e) {
+      if (e.key === "Enter" || e.key === ",") {
+        e.preventDefault();
+        const parts = e.target.value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+        for (const n of parts) {
+          if (players.length >= MAX_PLAYERS) break;
+          if (!players.some(existing => existing.toLowerCase() === n.toLowerCase())) {
+            players.push(n);
+          }
+        }
+        e.target.value = "";
+        renderPlayers();
+        onConfigMutated();
+      }
+    }
+
+    function removePlayer(idx) {
+      players.splice(idx, 1);
+      renderPlayers();
+      onConfigMutated();
+    }
+
+    function fillSampleNames() {
+      players = ["Maja", "Lukas", "Noah", "Freja", "Oliver", "Sofie", "Kasper", "Nanna"];
+      renderPlayers();
+      onConfigMutated();
+    }
+
+    syncGameTypeUI();
+    renderPlayers();
+    renderRouteOrderList(getSelectedAreas());
+    renderBottomStatus();
+    renderStage();
+  </script>
+</body>
+</html>
